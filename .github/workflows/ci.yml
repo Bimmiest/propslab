@@ -54,6 +54,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The rule checks below compare the pull request with its base branch,
+          # so they need the base branch and the merge base.
+          fetch-depth: 0
 
       # Node from .nvmrc, the npm cache, and `npm ci --ignore-scripts`, from
       # the shared action (#602). .nvmrc is kept in step with package.json
@@ -78,6 +81,18 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/mcp-server/package-lock.json
+
+      # The mechanical rules of CLAUDE.md, on what the pull request changes:
+      # scripts/check.mjs and its checks come from repo-template through the
+      # template sync (estate ADR 0042; docs/ci.md of repo-template, "The rule
+      # checks"). It reads text and needs no build. HEAD is detached here, so
+      # the branch rule stays with PR hygiene. The base reaches the shell
+      # through `env:`.
+      - name: The rules of CLAUDE.md
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check.mjs --base "origin/$BASE_REF"
 
       - name: Install MCP server dependencies
         # Lint below is type-aware over the whole repo (projectService), and
