@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. An exception names a setting and the reason that this repository differs: { \"setting\": \"…\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot.",
+  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. An exception names a setting and the reason that this repository differs: { \"setting\": \"…\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot. labels are the labels that no issue form names and that PR hygiene or a workflow applies; each must exist (shared-workflows 2.0.0).",
   "requiredChecks": [
     "ci",
     "audit",
@@ -9,6 +9,18 @@
     "security / gitleaks",
     "security / trivy",
     "CodeQL"
+  ],
+  "labels": [
+    "no-issue",
+    "no-changelog",
+    "deploy-failed",
+    "scheduled-audit",
+    "scheduled-ci",
+    "scheduled-environment",
+    "scheduled-mutation",
+    "scheduled-security",
+    "scheduled-settings",
+    "scheduled-supply-chain"
   ],
   "exceptions": []
 }

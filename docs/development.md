@@ -50,6 +50,8 @@ npm run test:mutation # Stryker mutation testing
 npm run test:mutation:canary # 40-second check that Stryker still kills mutants (the vitest shim)
 npm run check:overrides # Verify that no override pins a @radix-ui package to a version that a Radix package does not ask for, and that each scoped override is still needed
 npm run screenshot:readme # Build, then take the README screenshot (docs/assets/demo.png) again with the same setup
+npm run gates        # lint, format:check, typecheck and test:coverage: the gates that the Claude Code hook runs before `gh pr create`
+npm run prepare      # Point git at the hooks in .githooks/ (`npm ci` runs it; see The hooks below)
 ```
 
 [testing.md](testing.md) describes the two test suites.
@@ -74,3 +76,19 @@ Pay the debt in a change that touches its code, or plan it as other work. The pu
 - **The Playwright browser is not installed:** Run `npx playwright install chromium`. The first e2e run needs it. The `firefox` and `webkit` projects need their own browsers.
 - **`node_modules` is not current:** Run `rm -rf node_modules && npm install`.
 - **An old `dist/` causes E2E failures:** Run `rm -rf dist/ && npm run test:e2e`.
+
+## The hooks
+
+`scripts/check.mjs`, its checks in `scripts/checks/`, `scripts/check-hook.mjs`,
+`scripts/hooks-path.mjs`, `.githooks/` and `.claude/settings.json` come from
+[repo-template](https://github.com/Bimmiest/repo-template) through the
+template sync (estate ADR 0042). Do not change them here. Change them in
+repo-template, and the sync opens a pull request here. The rules and the
+reasons are in repo-template's ADR 0006 and its `docs/ci.md`.
+
+- CI runs the rule checks on each pull request. Only CI enforces.
+- The Claude Code hooks run the same checks at each edit, commit and push,
+  and run `npm run gates` before `gh pr create`.
+- `npm ci` turns on the git hooks: the `prepare` script sets
+  `core.hooksPath` to `.githooks`. The hooks run the rule checks and the
+  fast gates before a commit and a push.

@@ -23,7 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-.claude
+.claude/*
+!.claude/settings.json
 
 # Playwright
 /playwright-report/
