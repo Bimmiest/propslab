@@ -5,7 +5,7 @@
  * The SDK's `StdioServerTransport` reads newline-delimited JSON: it buffers
  * stdin until a `\n`, then `JSON.parse`s the whole line and validates it —
  * all on the server's main thread, outside every worker's heap limit. The
- * zod bounds in tools.ts and `confTooLarge` only see a message after that, so
+ * zod bounds in inputSchemas.ts and `confTooLarge` only see a message after that, so
  * on their own they bound what reaches a worker, not what the server itself
  * holds. (The SDK also caps its read buffer, at 10 MB in every release this
  * package's range admits — but by closing the transport, which takes the whole
