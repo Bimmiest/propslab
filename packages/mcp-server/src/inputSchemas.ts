@@ -40,7 +40,7 @@ const confLayerSchema = z.object({
 const confInputSchema = z
   .union([z.string().max(MAX_CONF_CHARS), z.array(confLayerSchema).max(MAX_CONF_LAYERS)])
   .refine((conf) => confChars(conf) <= MAX_TOTAL_CONF_CHARS, {
-    message: `Conf text across all layers must total at most ${MAX_TOTAL_CONF_CHARS} characters`,
+    error: `Conf text across all layers must total at most ${MAX_TOTAL_CONF_CHARS} characters`,
   })
   .describe(
     'Either the full text of one flat conf file, or an ordered list of layers ' +
