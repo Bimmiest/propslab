@@ -2,7 +2,8 @@
 // No directive is `ignored` today, so this file gives the completion list two
 // invented ones, to hold how it marks a directive the preview does not simulate.
 import { describe, it, expect, vi } from 'vitest';
-import type { languages, Position } from 'monaco-editor';
+import type { languages } from 'monaco-editor';
+import { Position } from 'monaco-editor/editor';
 import { createCompletionProvider } from '../splunkConfCompletion';
 import { fakeModel } from '../../test/fakeModel';
 
@@ -29,7 +30,7 @@ vi.mock('propslab-engine', async (importOriginal) => {
 function suggestions(): languages.CompletionItem[] {
   const result = createCompletionProvider('props.conf').provideCompletionItems(
     fakeModel(''),
-    { lineNumber: 1, column: 1 } as Position,
+    new Position(1, 1),
     {} as languages.CompletionContext,
     {} as never,
   ) as languages.CompletionList;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { editor, languages, Position } from 'monaco-editor';
-import { languages as monaco } from 'monaco-editor/editor';
+import type { editor, languages } from 'monaco-editor';
+import { languages as monaco, Position } from 'monaco-editor/editor';
 import { getDirectivesForFile } from 'propslab-engine';
 import { createCompletionProvider } from '../splunkConfCompletion';
 import { fakeModel } from '../../test/fakeModel';
@@ -16,7 +16,7 @@ function completeList(
 ): languages.CompletionItem[] {
   const result = createCompletionProvider(fileType).provideCompletionItems(
     fakeModel(line, { word: word ?? undefined }),
-    { lineNumber: 1, column } as Position,
+    new Position(1, column),
     {} as languages.CompletionContext,
     {} as never,
   ) as languages.CompletionList;
@@ -34,7 +34,7 @@ function completeIn(
   const n = lineNumber ?? lines.length;
   const result = createCompletionProvider(fileType).provideCompletionItems(
     fakeModel(text),
-    { lineNumber: n, column: column ?? (lines[n - 1]?.length ?? 0) + 1 } as Position,
+    new Position(n, column ?? (lines[n - 1]?.length ?? 0) + 1),
     {} as languages.CompletionContext,
     {} as never,
   ) as languages.CompletionList;

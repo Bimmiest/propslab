@@ -8,8 +8,8 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';
-import type { editor, languages, Range } from 'monaco-editor';
-import { languages as monacoLanguages } from 'monaco-editor/editor';
+import type { editor, languages } from 'monaco-editor';
+import { languages as monacoLanguages, Range } from 'monaco-editor/editor';
 import { createCodeActionProvider } from '../splunkConfCodeActions';
 import { computeDiagnostics, MISCASED_MARKER_CODE } from '../splunkConfDiagnostics';
 import { toMarkerData } from '../markerData';
@@ -23,7 +23,7 @@ import { fakeModel } from '../../test/fakeModel';
 function actionsFor(text: string, fileType: 'props.conf' | 'transforms.conf' = 'props.conf') {
   const model = fakeModel(text);
   const markers: editor.IMarkerData[] = toMarkerData(computeDiagnostics(model, fileType));
-  const wholeFile = { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 } as Range;
+  const wholeFile = new Range(1, 1, 1, 1);
 
   const context: languages.CodeActionContext = { markers, trigger: monacoLanguages.CodeActionTriggerType.Invoke };
   const provider = createCodeActionProvider(fileType);
@@ -105,7 +105,7 @@ describe('a mis-cased marker that the line no longer matches', () => {
       recode === undefined ? m : { ...m, code: recode },
     );
     const context: languages.CodeActionContext = { markers, trigger: monacoLanguages.CodeActionTriggerType.Invoke };
-    const wholeFile = { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 } as Range;
+    const wholeFile = new Range(1, 1, 1, 1);
     const result = createCodeActionProvider('props.conf').provideCodeActions(fakeModel(after), wholeFile, context, {
       isCancellationRequested: false,
       onCancellationRequested: () => ({ dispose: () => undefined }),
@@ -142,7 +142,7 @@ describe('misspelled attribute quick fix (#899)', () => {
     const markers = toMarkerData(computeDiagnostics(fakeModel('[st]\nTIME_FROMAT = %Y'), 'props.conf'));
     const result = createCodeActionProvider('props.conf').provideCodeActions(
       model,
-      { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 } as Range,
+      new Range(1, 1, 1, 1),
       { markers, trigger: monacoLanguages.CodeActionTriggerType.Invoke },
       { isCancellationRequested: false, onCancellationRequested: () => ({ dispose: () => undefined }) },
     );
