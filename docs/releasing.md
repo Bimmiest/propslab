@@ -27,7 +27,7 @@ How to make a release of the app, and [a release of the MCP server](#release-the
 4. Tag the merge commit, and push the tag: `git tag -a mcp-vx.y.z <sha> -m "MCP server x.y.z"`, then `git push origin mcp-vx.y.z`.
 5. Watch the "Release the MCP server" run. It fails when the tag is not the version in `package.json`, or when `main` does not contain the commit. It builds, tests and packs the server, starts the server from the tarball, and creates the release.
 
-The release carries three files: `propslab-mcp-x.y.z.tgz`, its SHA-256, and an SBOM of the production dependencies in the CycloneDX format. The tarball and the SBOM have a build provenance attestation: `gh attestation verify propslab-mcp-x.y.z.tgz --repo Bimmiest/propslab` verifies a download. The text of the release gives the `npx` command with the version in it.
+The release carries three files: `propslab-mcp-x.y.z.tgz`, its SHA-256, and an SBOM of the production dependencies in the CycloneDX format. The tarball and the SBOM have a build provenance attestation: `gh attestation verify propslab-mcp-x.y.z.tgz --repo Bimmiest/propslab` verifies a download. The text of the release gives the `npx` command with the version in it. The release is not marked as the latest release of the repository: "Latest" stays the newest release of the app.
 
 Do not move or delete a `mcp-v*` tag: the URL of the tarball names the tag, and a tag ruleset stops both. To correct a release, or a release run that failed, make the next patch version.
 

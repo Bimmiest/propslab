@@ -152,4 +152,5 @@ jobs:
             echo
             echo "To verify a download, run \`gh attestation verify propslab-mcp-$version.tgz --repo $GH_REPO\`."
           } > notes.md
-          gh release create "$TAG" release/* --verify-tag --title "MCP server $version" --notes-file notes.md
+          # --latest=false: "Latest" on the repository stays the release of the app.
+          gh release create "$TAG" release/* --verify-tag --latest=false --title "MCP server $version" --notes-file notes.md
