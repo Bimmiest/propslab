@@ -5,6 +5,13 @@ import { useDebounce } from './useDebounce';
 import { PIPELINE_DEBOUNCE_MS, createManagedWorker, type ManagedWorker } from '../workers/workerLifecycle';
 import type { PipelineWorkerRequest, PipelineWorkerResponse } from '../workers/pipelineWorker';
 import { toViewResult } from '../utils/viewResult';
+import {
+  INITIAL_REQUEST_STATE,
+  latestRequestId,
+  transition,
+  type RequestEvent,
+  type RequestState,
+} from './pipelineRequestState';
 
 // Vite worker import — bundled as a separate chunk
 const createWorker = () => new Worker(new URL('../workers/pipelineWorker.ts', import.meta.url), { type: 'module' });
@@ -16,10 +23,6 @@ const WORKER_TIMEOUT_MS = 5_000;
  * also bounds a run on the main thread, which has no watchdog (#560).
  */
 export const RUN_BUDGET_MS = 4_000;
-// How many times a single request may restart the worker after a crash before we
-// give up. A request that itself crashes the worker (e.g. OOM-sized input) would
-// otherwise restart-and-replay forever; cap it so the loop terminates.
-const MAX_WORKER_RETRIES = 1;
 
 // The worker's own lifecycle — construction, the ready signal, the watchdog,
 // crash-vs-load classification and the load-failure cap — is
@@ -35,30 +38,9 @@ const MAX_WORKER_RETRIES = 1;
 //   which is what the inline fallback is for. `new Worker` does not throw when
 //   its chunk cannot be fetched, so the cap is what stops such a worker being
 //   rebuilt forever.
-
-/** Where the latest request got to, for deciding what the load-failure cap may re-run. */
-type LatestState =
-  /** Posted and not settled. */
-  | 'running'
-  /** Answered, or run inline. */
-  | 'done'
-  /** Hung or crashed a worker that had loaded: never to be run inline. */
-  | 'poisoned'
-  /** Timed out before its worker had loaded, so no code ever ran it. */
-  | 'unrun';
-
-interface LatestRequest {
-  request: PipelineWorkerRequest;
-  state: LatestState;
-  /**
-   * It crashed a worker. Sticky, unlike `state` and the retry count, so no
-   * later turn of its replay (a timeout, a load failure) can clear the way to
-   * running it inline (#421).
-   */
-  crashed: boolean;
-  /** The configuration it was made with, recorded beside its answer for the tabs that describe the run (#879). */
-  inputs: PipelineInputs;
-}
+//
+// `transition` (`pipelineRequestState.ts`) holds these rules. Each callback
+// sends it an event and acts on the state that comes back.
 
 /** The inputs a run was made with, to tell whether the editors have moved on since. */
 interface RunInputs {
@@ -83,13 +65,23 @@ function sameRunInputs(a: RunInputs, b: RunInputs): boolean {
   );
 }
 
-/** The hook's request bookkeeping, shared with the worker callbacks below. */
-interface PipelineRefs {
-  requestIdRef: RefObject<number>;
-  requestStartRef: RefObject<number>;
-  /** Not reset per request — see the note in sendRequest. */
-  retryCountRef: RefObject<number>;
-  latestRef: RefObject<LatestRequest | null>;
+/** The one value that holds the state of the requests. Only `dispatch` writes it. */
+type RequestStateRef = RefObject<RequestState>;
+
+/** A state that has a request. */
+type ActiveRequestState = Exclude<RequestState, { phase: 'idle' }>;
+
+/**
+ * Send `event` to the request state. The result is the new state, or null
+ * when the state did not accept the event: the caller then does nothing,
+ * because the event is about a superseded request.
+ */
+function dispatch(stateRef: RequestStateRef, event: RequestEvent): ActiveRequestState | null {
+  const before = stateRef.current;
+  const next = transition(before, event);
+  if (next === before || next.phase === 'idle') return null;
+  stateRef.current = next;
+  return next;
 }
 
 /** What a run reads besides the events. */
@@ -97,76 +89,67 @@ function configOf({ propsConf, transformsConf, metadata }: PipelineInputs): Pipe
   return { propsConf, transformsConf, metadata };
 }
 
-/**
- * The configuration of request `id`, if it is still the latest. `sendRequest`
- * records each request as the latest before it posts it, so only a superseded
- * request has none.
- */
-function inputsOf(latestRef: RefObject<LatestRequest | null>, id: number): PipelineInputs | undefined {
-  const latest = latestRef.current;
-  return latest?.request.id === id ? latest.inputs : undefined;
+/** The configuration of the latest request, if there is one. */
+function inputsOf(state: RequestState): PipelineInputs | undefined {
+  return state.phase === 'idle' ? undefined : state.inputs;
 }
 
 type AppState = ReturnType<typeof useAppStore.getState>;
 
-/** Where the worker callbacks deliver results, and how they run a request inline. */
-interface PipelineSinks extends Pick<
+/** Where the worker callbacks and the inline run deliver results. */
+type StoreSinks = Pick<
   AppState,
-  'setIsProcessing' | 'setLastProcessingMs' | 'setProcessingResult' | 'setValidationDiagnostics'
-> {
+  | 'setIsProcessing'
+  | 'setLastProcessingMs'
+  | 'setPipelineOnMainThread'
+  | 'setProcessingResult'
+  | 'setValidationDiagnostics'
+>;
+
+/** Where the worker callbacks deliver results, and how they run a request inline. */
+interface PipelineSinks extends StoreSinks {
   runInline: (request: PipelineWorkerRequest) => void;
 }
 
-/** The worker callbacks' shared state: refs, sinks, and the worker they belong to. */
-interface WorkerPolicy extends PipelineRefs, PipelineSinks {
+/** The worker callbacks' shared state: the request state, sinks, and the worker they belong to. */
+interface WorkerPolicy extends PipelineSinks {
+  stateRef: RequestStateRef;
   managed: ManagedWorker<PipelineWorkerRequest>;
 }
 
 function report(p: WorkerPolicy, message: string, code: DiagnosticCode = 'processor-failed'): void {
   p.setIsProcessing(false);
-  p.setProcessingResult(null, inputsOf(p.latestRef, p.requestIdRef.current));
+  p.setProcessingResult(null, inputsOf(p.stateRef.current));
   p.setValidationDiagnostics([{ level: 'error', code, message, file: 'props.conf' }]);
-}
-
-/**
- * Stop on the latest request for good: it hung or crashed a worker, so it
- * is neither replayed again nor ever run inline.
- */
-function giveUp(p: WorkerPolicy, message: string, code?: DiagnosticCode): void {
-  p.retryCountRef.current = 0;
-  if (p.latestRef.current) p.latestRef.current.state = 'poisoned';
-  report(p, message, code);
 }
 
 const NO_REPLACEMENT_AFTER_CRASH =
   'Worker crashed while processing this input, and no replacement worker could be started to retry it. Processing was stopped — try reducing the input size or simplifying your patterns.';
 
 /**
- * Finish the latest request on the tab's own thread, where no worker can be
- * had — unless it crashed one: then it stops for good instead (#326, #421).
+ * No worker can be had for the latest request. `event` says how that came
+ * about, and the transition decides: the request finishes on the tab's own
+ * thread, or, when it crashed a worker, stops for good (#326, #421).
  */
-function finishInline(p: WorkerPolicy, request: PipelineWorkerRequest): void {
-  if (p.latestRef.current?.crashed) {
-    giveUp(p, NO_REPLACEMENT_AFTER_CRASH);
+function finishWithoutWorker(p: WorkerPolicy, event: RequestEvent): void {
+  const next = dispatch(p.stateRef, event);
+  if (next?.phase === 'inline') {
+    p.runInline(next.request);
     return;
   }
-  p.runInline(request);
+  report(p, NO_REPLACEMENT_AFTER_CRASH);
 }
 
 function onResponse(p: WorkerPolicy, { id, result, error, runMs }: PipelineWorkerResponse): void {
-  if (id !== p.requestIdRef.current) return;
+  const state = dispatch(p.stateRef, { type: 'answered', id });
+  if (!state) return;
   p.setIsProcessing(false);
-  useAppStore.getState().setPipelineOnMainThread(false);
+  p.setPipelineOnMainThread(false);
   // The worker's own figure leaves out the wait behind earlier requests.
-  p.setLastProcessingMs(runMs ?? performance.now() - p.requestStartRef.current);
-  // This request completed cleanly — it is not poison, so clear the retry
-  // budget.
-  p.retryCountRef.current = 0;
-  if (p.latestRef.current) p.latestRef.current.state = 'done';
-  const inputs = inputsOf(p.latestRef, id);
+  p.setLastProcessingMs(runMs ?? performance.now() - state.startedAt);
 
   if (error || !result) {
-    p.setProcessingResult(null, inputs);
+    p.setProcessingResult(null, state.inputs);
     p.setValidationDiagnostics([
       {
         level: 'error',
@@ -178,68 +161,66 @@ function onResponse(p: WorkerPolicy, { id, result, error, runMs }: PipelineWorke
     return;
   }
 
-  p.setProcessingResult(result.result, inputs);
+  p.setProcessingResult(result.result, state.inputs);
   p.setValidationDiagnostics(result.diagnostics);
 }
 
 function onTimeout(p: WorkerPolicy, request: PipelineWorkerRequest, loaded: boolean): void {
-  if (request.id !== p.requestIdRef.current) return;
-  if (!loaded) {
-    // The worker never started, so this run says nothing about the input's
-    // patterns: run it once the replacement has loaded. Nor does it undo an
-    // earlier crash, so the retry count stands, and a replay is not 'unrun'.
-    const latest = p.latestRef.current;
-    if (latest && !latest.crashed) latest.state = 'unrun';
-    if (!p.managed.postWhenReady(request)) finishInline(p, request);
+  const state = dispatch(p.stateRef, { type: 'timedOut', id: request.id, loaded });
+  if (!state) return;
+  if (state.phase === 'stopped') {
+    report(
+      p,
+      `Pipeline timed out after ${WORKER_TIMEOUT_MS / 1000} s — a regex may be backtracking heavily on every event. Try simplifying your EXTRACT or TRANSFORMS pattern, or lowering its MATCH_LIMIT.`,
+      'time-budget-reached',
+    );
     return;
   }
-  giveUp(
-    p,
-    `Pipeline timed out after ${WORKER_TIMEOUT_MS / 1000} s — a regex may be backtracking heavily on every event. Try simplifying your EXTRACT or TRANSFORMS pattern, or lowering its MATCH_LIMIT.`,
-    'time-budget-reached',
-  );
+  // The worker never started: run the request once the replacement has loaded.
+  if (!p.managed.postWhenReady(request)) finishWithoutWorker(p, { type: 'noWorker', id: request.id });
 }
 
 function onCrash(p: WorkerPolicy, inFlight: PipelineWorkerRequest[], message: string): void {
-  const pending = inFlight.find((r) => r.id === p.requestIdRef.current);
-  if (!pending) {
+  const before = p.stateRef.current;
+  const pending = inFlight.find((r) => r.id === latestRequestId(before));
+  const crashed = pending && dispatch(p.stateRef, { type: 'crashed', id: pending.id });
+  if (!pending || !crashed) {
     // Nothing of ours was running, so there is no input to blame — but
     // the preview's worker died, and saying nothing would leave a
     // result on screen that nothing can refresh until the next edit.
     report(p, `Worker error: ${message || 'unknown error'}`);
     return;
   }
-  if (p.latestRef.current?.request.id === pending.id) p.latestRef.current.crashed = true;
   // Restart once and replay — covers a transient worker crash. The
   // lifecycle arms a fresh watchdog for the replay, so a retry that also
   // hangs cannot leave isProcessing stuck.
-  if (p.retryCountRef.current < MAX_WORKER_RETRIES && p.managed.post(pending)) {
-    p.retryCountRef.current += 1;
-    p.setIsProcessing(true);
-    return;
+  if (crashed.phase === 'replaying') {
+    if (p.managed.post(pending)) {
+      p.setIsProcessing(true);
+      return;
+    }
+    dispatch(p.stateRef, { type: 'noWorker', id: pending.id });
   }
   // Out of retries, or no replacement could be built: either way the
   // input crashed a worker, and it is never finished inline, where it could
   // take the tab's own thread down. Later requests still reach
   // `sendRequest`, which runs them inline if no worker can be had.
-  giveUp(
+  report(
     p,
-    `Worker crashed ${p.retryCountRef.current > 0 ? 'repeatedly ' : ''}while processing this input: ${message || 'unknown error'}. Processing was stopped — try reducing the input size or simplifying your patterns.`,
+    `Worker crashed ${before.retries > 0 ? 'repeatedly ' : ''}while processing this input: ${message || 'unknown error'}. Processing was stopped — try reducing the input size or simplifying your patterns.`,
   );
 }
 
 function onLoadFailure(p: WorkerPolicy, inFlight: PipelineWorkerRequest[], capped: boolean): void {
-  const pending = inFlight.find((r) => r.id === p.requestIdRef.current);
+  const state = p.stateRef.current;
+  const pending = inFlight.find((r) => r.id === latestRequestId(state));
   if (!pending) {
     // Nothing in flight, so nothing to report — a "Worker error" here would
     // repaint the diagnostics on every refetch. But once the cap is reached
     // no worker will come to run the latest input, so if no code has run it
     // yet, run it here rather than leave the preview on a timeout until the
     // next edit.
-    const latest = p.latestRef.current;
-    if (capped && latest?.state === 'unrun' && latest.request.id === p.requestIdRef.current) {
-      finishInline(p, latest.request);
-    }
+    if (capped && state.phase === 'unrun') finishWithoutWorker(p, { type: 'noWorker', id: state.request.id });
     return;
   }
   // Resend without charging the retry budget: no code saw it.
@@ -247,15 +228,9 @@ function onLoadFailure(p: WorkerPolicy, inFlight: PipelineWorkerRequest[], cappe
     p.setIsProcessing(true);
     return;
   }
-  // Out of workers. A request that has not crashed anything finishes
-  // inline, but one on its replay already crashed a worker, and the
-  // replacement merely failing to load does not make it safe to run on
-  // the tab's own thread.
-  if (p.retryCountRef.current > 0) {
-    giveUp(p, NO_REPLACEMENT_AFTER_CRASH);
-    return;
-  }
-  finishInline(p, pending);
+  // Out of workers. A request finishes inline only while the retry budget is
+  // not charged: the transition says why.
+  finishWithoutWorker(p, { type: 'loadFailed', id: pending.id });
 }
 
 /**
@@ -263,7 +238,7 @@ function onLoadFailure(p: WorkerPolicy, inFlight: PipelineWorkerRequest[], cappe
  * forgets every earlier request, so the one request these callbacks are handed
  * is always the latest.
  */
-function createPipelineWorker(refs: PipelineRefs, sinks: PipelineSinks): ManagedWorker<PipelineWorkerRequest> {
+function createPipelineWorker(stateRef: RequestStateRef, sinks: PipelineSinks): ManagedWorker<PipelineWorkerRequest> {
   // The callbacks close over `policy`, which exists before any of them can fire.
   const managed = createManagedWorker<PipelineWorkerRequest, PipelineWorkerResponse>({
     create: createWorker,
@@ -273,7 +248,7 @@ function createPipelineWorker(refs: PipelineRefs, sinks: PipelineSinks): Managed
     onCrash: (inFlight, message) => onCrash(policy, inFlight, message),
     onLoadFailure: (inFlight, capped) => onLoadFailure(policy, inFlight, capped),
   });
-  const policy: WorkerPolicy = { ...refs, ...sinks, managed };
+  const policy: WorkerPolicy = { ...sinks, stateRef, managed };
   return managed;
 }
 
@@ -297,18 +272,15 @@ function createPipelineWorker(refs: PipelineRefs, sinks: PipelineSinks): Managed
  * second copy of it for a path the browser normally never takes; the worker
  * chunk already has one.
  */
-function runPipelineInline(
-  request: PipelineWorkerRequest,
-  refs: PipelineRefs,
-  sinks: Omit<PipelineSinks, 'runInline'>,
-): void {
+function runPipelineInline(request: PipelineWorkerRequest, stateRef: RequestStateRef, sinks: StoreSinks): void {
+  const isLatest = () => request.id === latestRequestId(stateRef.current);
   sinks.setIsProcessing(true);
   // For the status bar: no watchdog covers this run (#403).
-  useAppStore.getState().setPipelineOnMainThread(true);
+  sinks.setPipelineOnMainThread(true);
   import('../workers/pipeline')
     .then(({ runPipeline }) => {
-      if (request.id !== refs.requestIdRef.current) return; // superseded while loading
-      if (refs.latestRef.current?.request === request) refs.latestRef.current.state = 'done';
+      const state = dispatch(stateRef, { type: 'ranInline', id: request.id });
+      if (!state) return; // superseded while loading
       const output = runPipeline(
         request.rawData,
         request.metadata,
@@ -316,13 +288,13 @@ function runPipelineInline(
         request.transformsConfText,
         request.options,
       );
-      sinks.setLastProcessingMs(performance.now() - refs.requestStartRef.current);
-      sinks.setProcessingResult(toViewResult(output.result), inputsOf(refs.latestRef, request.id));
+      sinks.setLastProcessingMs(performance.now() - state.startedAt);
+      sinks.setProcessingResult(toViewResult(output.result), state.inputs);
       sinks.setValidationDiagnostics(output.diagnostics);
     })
     .catch((err: unknown) => {
-      if (request.id !== refs.requestIdRef.current) return;
-      sinks.setProcessingResult(null, inputsOf(refs.latestRef, request.id));
+      if (!isLatest()) return;
+      sinks.setProcessingResult(null, inputsOf(stateRef.current));
       sinks.setValidationDiagnostics([
         {
           level: 'error',
@@ -333,7 +305,7 @@ function runPipelineInline(
       ]);
     })
     .finally(() => {
-      if (request.id === refs.requestIdRef.current) sinks.setIsProcessing(false);
+      if (isLatest()) sinks.setIsProcessing(false);
     });
 }
 
@@ -359,6 +331,25 @@ function useRunShortcut(manualApply: boolean): void {
   }, [manualApply]);
 }
 
+/** The store's setters for a run, as one object that stays the same between renders. */
+function useStoreSinks(): StoreSinks {
+  const setIsProcessing = useAppStore((s) => s.setIsProcessing);
+  const setLastProcessingMs = useAppStore((s) => s.setLastProcessingMs);
+  const setPipelineOnMainThread = useAppStore((s) => s.setPipelineOnMainThread);
+  const setProcessingResult = useAppStore((s) => s.setProcessingResult);
+  const setValidationDiagnostics = useAppStore((s) => s.setValidationDiagnostics);
+  return useMemo(
+    () => ({
+      setIsProcessing,
+      setLastProcessingMs,
+      setPipelineOnMainThread,
+      setProcessingResult,
+      setValidationDiagnostics,
+    }),
+    [setIsProcessing, setLastProcessingMs, setPipelineOnMainThread, setProcessingResult, setValidationDiagnostics],
+  );
+}
+
 export function useProcessingPipeline() {
   const rawData = useAppStore((s) => s.rawData);
   const metadata = useAppStore((s) => s.metadata);
@@ -366,19 +357,13 @@ export function useProcessingPipeline() {
   const transformsConf = useAppStore((s) => s.transformsConf);
   const settings = useAppStore((s) => s.settings);
   const manualRunTick = useAppStore((s) => s.manualRunTick);
-  const setProcessingResult = useAppStore((s) => s.setProcessingResult);
-  const setValidationDiagnostics = useAppStore((s) => s.setValidationDiagnostics);
-  const setIsProcessing = useAppStore((s) => s.setIsProcessing);
-  const setLastProcessingMs = useAppStore((s) => s.setLastProcessingMs);
+  const sinks = useStoreSinks();
+  const { setIsProcessing } = sinks;
   const setPipelineDirty = useAppStore((s) => s.setPipelineDirty);
   useRunShortcut(settings.manualApply);
 
   const workerRef = useRef<ManagedWorker<PipelineWorkerRequest> | null>(null);
-  const requestIdRef = useRef(0);
-  const latestRef = useRef<LatestRequest | null>(null);
-  const requestStartRef = useRef<number>(0);
-  // Not reset per request — see the note in sendRequest.
-  const retryCountRef = useRef(0);
+  const stateRef = useRef<RequestState>(INITIAL_REQUEST_STATE);
   // What the last request was made with. In manual-apply mode the pipeline is
   // dirty when the settled inputs differ from these, not merely because the
   // inputs changed.
@@ -398,13 +383,9 @@ export function useProcessingPipeline() {
 
   const runInline = useCallback(
     (request: PipelineWorkerRequest) => {
-      runPipelineInline(
-        request,
-        { requestIdRef, requestStartRef, retryCountRef, latestRef },
-        { setIsProcessing, setLastProcessingMs, setProcessingResult, setValidationDiagnostics },
-      );
+      runPipelineInline(request, stateRef, sinks);
     },
-    [setIsProcessing, setLastProcessingMs, setProcessingResult, setValidationDiagnostics],
+    [sinks],
   );
 
   const sendRequest = useCallback(
@@ -412,8 +393,8 @@ export function useProcessingPipeline() {
       inputs: { rawData: string; metadata: typeof metadata; propsConf: string; transformsConf: string },
       opts: typeof settings,
     ) => {
-      const id = ++requestIdRef.current;
-      requestStartRef.current = performance.now();
+      const id = latestRequestId(stateRef.current) + 1;
+      const at = performance.now();
       lastRunRef.current = { ...inputs, perEventPipeline: opts.perEventPipeline };
 
       const request: PipelineWorkerRequest = {
@@ -434,15 +415,15 @@ export function useProcessingPipeline() {
       // for the old one's run time.
       const managed = workerRef.current;
       managed?.forget();
-      latestRef.current = { request, state: 'running', crashed: false, inputs: configOf(inputs) };
+      dispatch(stateRef, { type: 'sent', request, inputs: configOf(inputs), at });
 
-      // The retry budget spans requests: it is cleared when a request completes
-      // cleanly or the pipeline gives up on one, never by a new request. See
-      // docs/adr/0014-pipeline-worker-failure-policy.md.
       if (managed?.post(request)) {
         setIsProcessing(true);
         return;
       }
+      // A request that was sent just now has crashed nothing, so `noWorker`
+      // takes it to the inline run.
+      dispatch(stateRef, { type: 'noWorker', id });
       runInline(request);
     },
     [runInline, setIsProcessing],
@@ -450,10 +431,7 @@ export function useProcessingPipeline() {
 
   // Build the worker once; the lifecycle rebuilds it after a failure.
   useEffect(() => {
-    const managed = createPipelineWorker(
-      { requestIdRef, requestStartRef, retryCountRef, latestRef },
-      { setIsProcessing, setLastProcessingMs, setProcessingResult, setValidationDiagnostics, runInline },
-    );
+    const managed = createPipelineWorker(stateRef, { ...sinks, runInline });
     workerRef.current = managed;
     managed.ensure();
 
@@ -461,7 +439,7 @@ export function useProcessingPipeline() {
       managed.dispose();
       workerRef.current = null;
     };
-  }, [runInline, setIsProcessing, setProcessingResult, setValidationDiagnostics, setLastProcessingMs]);
+  }, [runInline, sinks]);
 
   const inputs = useMemo(
     () => ({ rawData, metadata, propsConf, transformsConf }),
