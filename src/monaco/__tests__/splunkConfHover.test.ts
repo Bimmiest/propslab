@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { marked, type Tokens } from 'marked';
-import type { Position, languages } from 'monaco-editor';
+import type { languages } from 'monaco-editor';
+import { Position } from 'monaco-editor/editor';
 import { getDirectiveInfo, type DirectiveInfo, classifyStanza, getStagesForDirective } from 'propslab-engine';
 import { createHoverProvider } from '../splunkConfHover';
 import { OPEN_DICTIONARY_COMMAND_ID, openDictionaryCommandUri } from '../dictionaryCommand';
@@ -29,7 +31,7 @@ vi.mock('propslab-engine', async (importOriginal) => {
   };
 });
 
-const at = (lineNumber: number, column: number) => ({ lineNumber, column }) as Position;
+const at = (lineNumber: number, column: number) => new Position(lineNumber, column);
 
 function hoverText(line: string): string {
   const provider = createHoverProvider('props.conf');
