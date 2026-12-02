@@ -86,7 +86,7 @@ updates:
         update-types: ["version-update:semver-major"]
       # `marked` is a devDependency only so the hover tests can render Markdown
       # the way the editor will. Monaco bundles its own copy and pins it exactly
-      # (monaco-editor@0.57.0 ships 14.0.0), so the useful version is whichever
+      # (monaco-editor@0.58.0 ships 14.0.0), so the useful version is whichever
       # Monaco ships, not the newest. `src/__tests__/dependencyPins.test.ts`
       # fails while the two differ and says which version to set, so the pin
       # follows Monaco without a reminder. The entry stays: without it

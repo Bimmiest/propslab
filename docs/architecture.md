@@ -181,7 +181,7 @@ Under `prefers-reduced-motion` every animation and transition is instant, and
 - Vite 8
 - TypeScript 6.0
 - Tailwind CSS 4 (CSS-first config)
-- Monaco Editor 0.57 (mounted directly by `MonacoEditor.tsx`)
+- Monaco Editor 0.58 (mounted directly by `MonacoEditor.tsx`)
 - Zustand 5
 - react-resizable-panels 4.14
 - `diff` 9

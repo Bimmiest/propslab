@@ -49,12 +49,16 @@ const BUDGETS_KB = {
   // the startup chunk and this one share into this one. Loaded only when no
   // worker can start.
   'pipeline.js': 37,
-  'editorRuntime.js': 11, // 10.6
+  // 18.8 kB; 10.6 kB with monaco-editor 0.57. 0.58 imports `@vscode/diff`, which
+  // is not under `monaco-editor/esm/vs/`, so the Monaco chunk group does not take
+  // it and it lands here and in editor.worker.js. monaco-editor.js shrank by
+  // about the same amount (#798).
+  'editorRuntime.js': 20,
   // Workers: off the startup path, but each is a whole download of its own.
   // 71.4 kB; 62.9 kB before the fidelity answers (#442–#451, #522) added the
   // stanza-pattern tokenizer, eval operand typing and the CSV row rejoining.
   'pipelineWorker.js': 77,
-  'editor.worker.js': 97, // 92.8
+  'editor.worker.js': 105, // 99.6; 92.8 before @vscode/diff (see editorRuntime.js)
   // PCRE2, the regex engine every user pattern runs on. The page and each
   // worker fetch and compile it for themselves.
   'pcre2.wasm': 95, // 83.5
