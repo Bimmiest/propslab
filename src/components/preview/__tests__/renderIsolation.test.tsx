@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // ---------------------------------------------------------------------------
 // renderIsolation.test.tsx
-// Typing into an editor used to re-render the whole output, and hovering a
-// field re-rendered every event card (#424). These count renders of a child
-// to hold both down.
+// Typing into an editor must not re-render the whole output, and hovering a
+// field must not re-render every event card (#424). These count renders of a
+// child to hold both down.
 // ---------------------------------------------------------------------------
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -58,7 +58,7 @@ describe('CimModelsTab "Show matching only" (#495, #896)', () => {
 
   it('counts only the models with half of their required fields, and says so in the header', () => {
     render(<CimModelsTab />);
-    // Sharing one field no longer makes a match: 27 models, a few of them match.
+    // Sharing one field does not make a match: of 27 models, only a few match.
     const header = screen.getByText(/matching models? of 27/);
     expect(header).not.toHaveTextContent(/^27 matching/);
     expect(header).toHaveTextContent('A match has 50% or more of its required fields');

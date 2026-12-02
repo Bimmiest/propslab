@@ -262,7 +262,7 @@ describe('FieldsTab — column resize teardown (#322)', () => {
 });
 
 describe('FieldsTab — windowed for wide events (#454)', () => {
-  // 2,000 flat fields: every row used to be in the DOM.
+  // 2,000 flat fields: the DOM holds the rows of the window, not every row.
   const wide = eventWithTrace(
     Object.fromEntries(Array.from({ length: 2000 }, (_, i) => [`f${String(i).padStart(4, '0')}`, String(i)])),
     [],

@@ -445,7 +445,7 @@ test.describe('windowed field lists', () => {
   });
 
   // The tree is ONE tab stop (roving tabindex, #495): Tab enters and leaves it,
-  // the arrow keys walk the rows. The walk used to be 44 Tabs, one per row.
+  // the arrow keys walk the rows, so a walk takes no Tab per row.
   test('the Extractions sidebar is windowed, one Tab stop, and walkable by arrow keys', async ({ page }) => {
     test.setTimeout(60_000);
     await openWideFields(page);

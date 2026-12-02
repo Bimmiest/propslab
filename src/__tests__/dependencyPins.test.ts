@@ -25,10 +25,10 @@ describe('marked', () => {
 });
 
 describe('@radix-ui', () => {
-  // The Radix primitives used to be pinned in `overrides` so that cmdk, which
-  // asks for older caret ranges, did not get a second copy of each (#147).
-  // The ranges now resolve to the same versions, and the pins are gone. A
-  // nested copy means that they do not any more.
+  // cmdk asks for older caret ranges of the Radix primitives. Those ranges
+  // resolve to the same versions as the current Radix packages, so `overrides`
+  // holds no pin and cmdk gets no second copy of each (#147). A nested copy
+  // means that the ranges resolve to different versions.
   it('has one copy of each package in the lockfile', () => {
     const lock = JSON.parse(lockfile) as { packages: Record<string, unknown> };
     const nested = Object.keys(lock.packages).filter((key) => /node_modules\/.+\/node_modules\/@radix-ui\//.test(key));

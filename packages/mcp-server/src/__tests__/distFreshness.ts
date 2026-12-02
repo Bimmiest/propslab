@@ -1,7 +1,7 @@
 // Vitest global setup (#572). The tests that spawn the server or a worker run
 // dist/, which `npm test` builds first (`pretest`). A bare `npx vitest` after
-// an edit ran the old bundle, and its tests passed or failed for code that
-// was no longer there. This stops the run instead, and says what to do.
+// an edit runs the old bundle, and its tests pass or fail for code that is
+// not there. This stops the run instead, and says what to do.
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 

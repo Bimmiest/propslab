@@ -797,7 +797,8 @@ test.describe('global styles (#498)', () => {
   test('a Tailwind transition utility beats the global colour transition', async ({ page }) => {
     await openApp(page);
     // `transition-transform` is in the built CSS (the editor panel chevrons use
-    // it). The theme transition used to be unlayered, so it outranked it.
+    // it). The theme transition is in the base layer, so a utility outranks it;
+    // unlayered, it would outrank the utility.
     const property = await page.evaluate(() => {
       const el = document.createElement('div');
       el.className = 'transition-transform';
