@@ -45,4 +45,4 @@ The repository also contains [`packages/mcp-server`](packages/mcp-server/README.
 
 The deployed application is built from `main`, and fixes land there. There is no support branch for older releases.
 
-The MCP server is not published to a package registry. Run it from the current `main`. Only `main` gets security fixes, and a fix does not go to an older checkout.
+A release of the MCP server is a tarball on a GitHub Release of this repository. The server is not published to a package registry. Use the newest release, or the current `main`. Only `main` gets security fixes, and a fix reaches users in the next release. An older release gets no fix.

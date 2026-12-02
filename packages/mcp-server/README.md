@@ -93,22 +93,24 @@ directly (#813), for clients that support prompts and resources:
 
 ## Setup
 
-The server bundles the engine from the app's `src/`. The engine's one
-dependency, its regex engine `pcre2-wasm-utf16`, is declared by this package
-too, at the same release as the app's, and the build resolves the engine's
-import to this package's copy — so the package installs on its own:
+The server needs Node 22.13 or later. A release of the server is a tarball on
+a [GitHub Release](https://github.com/Bimmiest/propslab/releases) of this
+repository
+([ADR 0024](../../docs/adr/0024-the-mcp-server-is-released-as-a-tarball-on-a-github-release.md)).
+The tarball holds the built server with each dependency in the bundle, so
+`npx` installs nothing else. The server is not on npm.
+
+Each release gives its command. The command has this form, with the version
+in two places:
 
 ```bash
-# from the repository root
-cd packages/mcp-server
-npm install
-npm run build
+npx -y https://github.com/Bimmiest/propslab/releases/download/mcp-vX.Y.Z/propslab-mcp-X.Y.Z.tgz
 ```
 
-Then register the server with your MCP client. Claude Code:
+Register that command with your MCP client. Claude Code:
 
 ```bash
-claude mcp add propslab -- node /path/to/propslab/packages/mcp-server/dist/index.js
+claude mcp add propslab -- npx -y https://github.com/Bimmiest/propslab/releases/download/mcp-vX.Y.Z/propslab-mcp-X.Y.Z.tgz
 ```
 
 Or in any client's JSON config:
@@ -117,12 +119,34 @@ Or in any client's JSON config:
 {
   "mcpServers": {
     "propslab": {
-      "command": "node",
-      "args": ["/path/to/propslab/packages/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "https://github.com/Bimmiest/propslab/releases/download/mcp-vX.Y.Z/propslab-mcp-X.Y.Z.tgz"]
     }
   }
 }
 ```
+
+The URL names one version, so the client starts the same server each time. To
+get a newer version, change the URL. To verify a tarball that you downloaded,
+run `gh attestation verify propslab-mcp-X.Y.Z.tgz --repo Bimmiest/propslab`.
+
+### From a clone
+
+The server bundles the `propslab-engine` package. The engine's one
+dependency, its regex engine `pcre2-wasm-utf16`, is declared by this package
+too, at the commit that the engine declares, and the build resolves the
+engine's import to this package's copy — so the package installs on its own.
+The build needs the Node version in [`.nvmrc`](../../.nvmrc):
+
+```bash
+# from the repository root
+cd packages/mcp-server
+npm install
+npm run build
+```
+
+Then give the client `node` and the path of the build, in place of the `npx`
+command: `claude mcp add propslab -- node /path/to/propslab/packages/mcp-server/dist/index.js`.
 
 `dist/index.js` starts with a `#!/usr/bin/env node` shebang (#319), so the
 package's `propslab-mcp` bin also runs directly — e.g. after `npm link` here,
@@ -334,6 +358,7 @@ therefore stops the server instead of orphaning it.
 npm run typecheck   # tsc --noEmit over the package + the engine it imports
 npm run build       # typecheck + esbuild bundles (dist/index.js, dist/simulateWorker.js)
 npm test            # builds, then vitest — the worker tests run the built bundle
+npm run tarball     # builds, then packs the release tarball into this directory
 ```
 
 `src/__tests__/adversarial.test.ts` is the wall-clock regression suite:
