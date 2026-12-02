@@ -86,13 +86,12 @@ export default defineConfig({
           functions: 91,
           lines: 93,
         },
-        // Lower since #566 moved workerLifecycle.ts, a well-covered module, to
-        // src/workers; the hooks themselves are covered as before.
+        // Measured again with the tests of the pipeline's request state (#981).
         'src/hooks/**': {
           statements: 93,
-          branches: 83,
+          branches: 85,
           functions: 95,
-          lines: 95,
+          lines: 97,
         },
         'src/monaco/**': {
           statements: 97,
