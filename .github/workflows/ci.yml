@@ -335,7 +335,7 @@ jobs:
   # which runs on pull requests only; any other job that did not succeed fails
   # this one.
   ci:
-    needs: [static, unit, e2e, e2e-firefox, e2e-webkit, mcp-server, workflow-lint, dependency-review]
+    needs: [static, unit, e2e, e2e-firefox, e2e-webkit, mcp-server, mcp-server-floor, workflow-lint, dependency-review]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -428,6 +428,57 @@ jobs:
         uses: Bimmiest/shared-workflows/.github/actions/licence-check@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
         with:
           working-directory: packages/mcp-server
+
+  # The lowest Node that `engines` of the MCP server names (ADR 0024). A user
+  # starts the release tarball on their own Node, which is often an older LTS
+  # line than .nvmrc. The dev dependencies do not install there (`devEngines`,
+  # and engine-strict in .npmrc), so the job installs, builds and packs on the
+  # Node of .nvmrc. Then it changes to the floor, and runs the suite and the
+  # tarball check with `node` alone. The floor comes from package.json, so
+  # `engines` cannot name a version that no job tests.
+  mcp-server-floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/mcp-server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: Bimmiest/shared-workflows/.github/actions/setup-node-project@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+        with:
+          cache-dependency-path: packages/mcp-server/package-lock.json
+          working-directory: packages/mcp-server
+
+      - name: Build and pack
+        run: |
+          npm run build
+          node ../../scripts/pack-mcp-server.mjs "$RUNNER_TEMP/tarball"
+
+      # Held to x.y.z before it is written: nothing reaches $GITHUB_OUTPUT
+      # unchecked, and setup-node needs one version, not a range.
+      - name: Read the floor from engines
+        id: floor
+        run: |
+          floor=$(node -p "require('./package.json').engines.node.replace(/^>=/, '')")
+          if [[ ! $floor =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::engines.node of packages/mcp-server is not '>=x.y.z'. This job installs that version, so write it in full."
+            exit 1
+          fi
+          echo "node=$floor" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.floor.outputs.node }}
+
+      - name: Test on the floor
+        # vitest directly, not `npm test`: npm refuses this Node (`devEngines`).
+        run: node node_modules/vitest/vitest.mjs run
+
+      - name: The packed tarball starts and answers
+        run: node ../../scripts/check-mcp-tarball.mjs "$RUNNER_TEMP/tarball"/propslab-mcp-*.tgz
 
   # The MCP server's performance budgets (#815), as the app's `perf` Playwright
   # project: cold start, `simulate` on a large sample with many regexes, and

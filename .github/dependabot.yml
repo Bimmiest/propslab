@@ -135,10 +135,11 @@ updates:
     # that @modelcontextprotocol/sdk majors move a protocol version, which is a
     # change to read against the spec rather than to wave through.
     ignore:
-      # Same reason as the root entry above: this package's `engines` floor and
-      # the Node it is tested on are `.nvmrc`'s, so its types follow `.nvmrc`
-      # too. Both entries need the rule — `directory` is not recursive, so
-      # nothing the root says reaches here.
+      # Same reason as the root entry above: this package is built and
+      # type-checked on the Node of `.nvmrc` (`devEngines`), so its types
+      # follow `.nvmrc` too. `engines` is lower: it says which Node a user can
+      # run (ADR 0024). Both entries need the rule — `directory` is not
+      # recursive, so nothing the root says reaches here.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # As the root entry (#236 was the same 7.0 proposal here). The package

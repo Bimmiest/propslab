@@ -1,0 +1,155 @@
+name: Release the MCP server
+
+# A release of the MCP server (ADR 0024, #1000). A pushed tag `mcp-vX.Y.Z`
+# makes a GitHub Release that carries the npm-format tarball, its SHA-256 and
+# an SBOM, with a build provenance attestation. Nothing goes to a registry,
+# and the workflow needs no secret. docs/releasing.md has the steps.
+#
+# A manual run is a rehearsal: it builds, tests, packs and checks, and it
+# does not sign or publish. A tag does not move after its release, so a
+# failure that only a tag can show costs a version number.
+on:
+  push:
+    tags:
+      - 'mcp-v*'
+  workflow_dispatch:
+
+# Nothing by default. Each job below states the permissions it needs.
+permissions: {}
+
+jobs:
+  # Runs the code of the repository and of its dependencies, so it gets no
+  # permission to sign or to write.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/mcp-server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: a step below asks if main contains the commit.
+          fetch-depth: 0
+
+      # No npm cache: a release takes no file from a cache that an earlier
+      # run wrote.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      # A tag can point at each commit that somebody can push, and only main
+      # has the gates of a pull request. Thus a commit that main does not
+      # contain makes no release.
+      - name: The tag is the package version, on a commit of main
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "mcp-v$version" ]; then
+            echo "::error::The tag is $TAG, and packages/mcp-server/package.json has the version $version. Push the tag mcp-v$version, or change the version in a pull request first."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::main does not contain $GITHUB_SHA. Put the tag on the merge commit of the release pull request."
+            exit 1
+          fi
+
+      # --ignore-scripts for the reason that azure-static-web-apps.yml gives.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # The build checks the WebAssembly of the regex engine against its
+      # checksum (build:regex-engine).
+      - name: Build and test
+        run: npm run test:coverage
+
+      - name: Pack
+        run: node ../../scripts/pack-mcp-server.mjs "$RUNNER_TEMP/release"
+
+      - name: The packed tarball starts and answers
+        run: node ../../scripts/check-mcp-tarball.mjs "$RUNNER_TEMP/release"/propslab-mcp-*.tgz
+
+      # The SBOM lists the production dependencies of the lockfile. The build
+      # bundles a part of them, so the SBOM can name a package that the
+      # tarball does not hold, and never the reverse.
+      - name: Write the SBOM and the checksum
+        run: |
+          set -euo pipefail
+          tarball=$(basename "$RUNNER_TEMP/release"/propslab-mcp-*.tgz)
+          npm sbom --sbom-format=cyclonedx --omit=dev > "$RUNNER_TEMP/release/${tarball%.tgz}.cdx.json"
+          cd "$RUNNER_TEMP/release"
+          sha256sum "$tarball" > "$tarball.sha256"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcp-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Signs what the build job made. It checks nothing out and runs no code of
+  # the repository, so the two signing permissions are here and only here.
+  # The Attest job of azure-static-web-apps.yml gives the reasons in full.
+  attest:
+    needs: build
+    # Not in a rehearsal. `publish` needs this job, so it does not run either.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcp-release
+          path: release
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/*.tgz
+            release/*.cdx.json
+
+  # Creates the release from the same files, after the attestation exists. It
+  # checks nothing out either, so the permission to write holds no code of
+  # the repository.
+  publish:
+    needs: [build, attest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcp-release
+          path: release
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=${TAG#mcp-v}
+          node=$(tar -xzOf "release/propslab-mcp-$version.tgz" package/package.json | jq -r '.engines.node')
+          {
+            echo 'To add the server to an MCP client, give the client this command:'
+            echo
+            echo '```'
+            echo "npx -y https://github.com/$GH_REPO/releases/download/$TAG/propslab-mcp-$version.tgz"
+            echo '```'
+            echo
+            echo "It needs Node $node. [CHANGELOG.md](https://github.com/$GH_REPO/blob/$TAG/CHANGELOG.md) has the changes."
+            echo
+            echo "To verify a download, run \`gh attestation verify propslab-mcp-$version.tgz --repo $GH_REPO\`."
+          } > notes.md
+          gh release create "$TAG" release/* --verify-tag --title "MCP server $version" --notes-file notes.md

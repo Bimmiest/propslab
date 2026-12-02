@@ -40,6 +40,18 @@ npm run test:coverage # typecheck + esbuild bundle first, then vitest with the p
 
 On the Linux leg it also runs the coverage ratchet against `vitest.config.mts` and the licence check against the package's own lockfile and `packages/mcp-server/.licence-allowlist.json`.
 
+**`mcp-server-floor`** — the MCP server on the lowest Node that its `engines` names ([ADR 0024](adr/0024-the-mcp-server-is-released-as-a-tarball-on-a-github-release.md)). A user starts the release tarball on their own Node. The dev dependencies do not install on that Node, so the job installs, builds and packs on the Node of `.nvmrc`. Then it changes to the version that it reads from `engines`, and runs the suite with `node node_modules/vitest/vitest.mjs run` and the tarball check:
+
+```bash
+cd packages/mcp-server
+npm run tarball                                              # builds, then packs propslab-mcp-<version>.tgz here
+node ../../scripts/check-mcp-tarball.mjs propslab-mcp-*.tgz  # unpacks it, starts the server, and sends one simulate call
+```
+
+When you change `engines`, the job tests the new version with no other change, and the two READMEs that name the version change with it. When the job fails only on the floor, the server uses something that the older Node does not have: change the code, or raise `engines` and say so in the CHANGELOG.
+
+[`release-mcp.yml`](../.github/workflows/release-mcp.yml) is not a part of CI. It runs when a `mcp-v*` tag is pushed, and [releasing.md](releasing.md#release-the-mcp-server) describes it.
+
 **`mcp-perf`** — the MCP server's performance budgets (#815), in a job of their own with no retry:
 
 ```bash

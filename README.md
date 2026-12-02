@@ -57,14 +57,13 @@ Open [propslab.vero-labs.net](https://propslab.vero-labs.net), or run the app lo
 
 [`packages/mcp-server`](packages/mcp-server) is an MCP server over the same engine. It has four tools: `simulate`, `validate`, `explain_precedence` and `lookup_directive`. It also has a prompt for the draft, simulate and fix workflow, and a resource that holds the directive registry with the support level of each directive. With these tools, an LLM agent can run a config against real sample data, and it does not have to guess. The server obeys the rules for untrusted regexes that [the engine's API guide](https://github.com/Bimmiest/propslab-engine/blob/main/docs/api.md) gives. Each engine run occurs in a worker thread that the server can stop, within a wall-clock budget.
 
-To build the server and add it to Claude Code, run these commands from the root of a clone:
+A release of the server is a tarball on a [GitHub Release](https://github.com/Bimmiest/propslab/releases). It needs Node 22.13 or later, and `npx` installs nothing else. To add the server to Claude Code, put the version of the release in this command:
 
 ```bash
-npm ci --prefix packages/mcp-server && npm run build --prefix packages/mcp-server
-claude mcp add propslab -- node "$PWD/packages/mcp-server/dist/index.js"
+claude mcp add propslab -- npx -y https://github.com/Bimmiest/propslab/releases/download/mcp-vX.Y.Z/propslab-mcp-X.Y.Z.tgz
 ```
 
-For Claude Desktop or another client, put the same command in the `mcpServers` object of its JSON configuration. The [README of the server](packages/mcp-server/README.md#setup) gives an example.
+For Claude Desktop or another client, put the same command in the `mcpServers` object of its JSON configuration. The [README of the server](packages/mcp-server/README.md#setup) gives an example, and tells you how to run the server from a clone.
 
 ## Installation
 

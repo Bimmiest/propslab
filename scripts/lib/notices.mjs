@@ -12,10 +12,11 @@ import { dirname, join } from 'node:path';
  * The files that the site serves, by their published name. `from` is the
  * file that the build copies, so the served text cannot differ from it.
  * @param {string} root The directory of the app's package.json.
+ * @param {string} [installedIn] The directory whose node_modules holds the engine. The MCP server has its own.
  * @returns {{ fileName: string, from: string }[]}
  */
-export function noticeFiles(root) {
-  const require = createRequire(join(root, 'package.json'));
+export function noticeFiles(root, installedIn = root) {
+  const require = createRequire(join(installedIn, 'package.json'));
   const engine = dirname(require.resolve('propslab-engine/package.json'));
   // The regex engine's exports name no package.json, so its root comes from the module it exports.
   const pcre2 = dirname(require.resolve('pcre2-wasm-utf16/pcre2.wasm'));
