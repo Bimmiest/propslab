@@ -20,9 +20,14 @@ export default {
     'packages/mcp-server/src/serialize.ts',
     // The response budget and the tool handlers (#571). tools.ts runs the engine
     // in a worker, which loads the built bundle, so what is mutated here is the
-    // handlers' own logic: limits, error advice and the lookup tool.
+    // handlers' own logic, in the files that hold it: the limits
+    // (inputSchemas.ts), the error advice (workerFailure.ts), the result
+    // (toolResult.ts) and the lookup tool.
     'packages/mcp-server/src/responseBudget.ts',
+    'packages/mcp-server/src/inputSchemas.ts',
+    'packages/mcp-server/src/toolResult.ts',
     'packages/mcp-server/src/tools.ts',
+    'packages/mcp-server/src/workerFailure.ts',
     // The worker lifecycle (post, ready, watchdog, crash) and the app store
     // (#508): state machines with real logic, and tests that ran in the app's
     // suite but were never asked whether they would notice a wrong edit.

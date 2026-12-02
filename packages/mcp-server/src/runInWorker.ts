@@ -36,7 +36,7 @@
  * The wall-clock budget starts when the call's worker reports itself ready —
  * loaded, with the regex engine instantiated — NOT when the call is queued
  * nor when its worker is spawned. The timeout error says where the run had
- * got to and advises from that (see `workerFailure` in tools.ts); time spent
+ * got to and advises from that (see workerFailure.ts); time spent
  * waiting behind other calls, or starting a thread and evaluating the engine
  * bundle (tens of milliseconds warm, over a hundred cold, against a 100ms
  * minimum budget), says nothing about this call's input, and counting it
@@ -155,7 +155,7 @@ export class WorkerCancelledError extends Error {
  * the measurements below were taken then; the engine now stops line breaking
  * at 25,000 (`RunLimits.maxEvents`), so they are a generous upper bound. The
  * conf side is bounded too — at most two million characters across every
- * layer of both files (`MAX_TOTAL_CONF_CHARS` in tools.ts), where the
+ * layer of both files (`MAX_TOTAL_CONF_CHARS` in inputSchemas.ts), where the
  * per-field limits alone would admit forty million. Measured with both near
  * their maximum — 500,000 events beside 1.9 million characters of conf, with
  * an EXTRACT, SEDCMD, FIELDALIAS and EVAL applying to every event — the run

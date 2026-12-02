@@ -3,7 +3,7 @@
  * busy — which is exactly when it matters: a run that has to be stopped. A
  * worker stuck in a pattern cannot answer a message, so the worker writes its
  * progress into a SharedArrayBuffer as it goes, and the server reads it when
- * the budget runs out and says where the run was (tools.ts).
+ * the budget runs out and says where the run was (workerFailure.ts).
  *
  * The whole state is one 32-bit word written with a single atomic store, so
  * the server never reads a stage from one write beside an event count from

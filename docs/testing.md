@@ -80,7 +80,7 @@ To test the watchdog or the recovery after a crash, use `failPipelineWorker` in 
 
 ## Mutation testing
 
-Coverage shows that a line ran. It does not show that a test fails when the line is wrong. [Stryker](https://stryker-mutator.io/) answers that by making small edits to five modules of the MCP server (`requestId.ts`, `messageLimit.ts`, `serialize.ts`, `responseBudget.ts`, `tools.ts`), the worker lifecycle and its message protocol (`src/workers/workerLifecycle.ts`, `src/workers/workerProtocol.ts`), the store (`src/store`) and the editor's language support (`src/monaco`) — flipping a `<`, emptying a string, deleting a call — and rerunning the tests that reach each one. A mutant no test fails on has *survived*, and marks behaviour nothing asserts.
+Coverage shows that a line ran. It does not show that a test fails when the line is wrong. [Stryker](https://stryker-mutator.io/) answers that by making small edits to eight modules of the MCP server (`requestId.ts`, `messageLimit.ts`, `serialize.ts`, `responseBudget.ts`, `inputSchemas.ts`, `toolResult.ts`, `tools.ts`, `workerFailure.ts`), the worker lifecycle and its message protocol (`src/workers/workerLifecycle.ts`, `src/workers/workerProtocol.ts`), the store (`src/store`) and the editor's language support (`src/monaco`) — flipping a `<`, emptying a string, deleting a call — and rerunning the tests that reach each one. A mutant no test fails on has *survived*, and marks behaviour nothing asserts.
 
 ```bash
 npm run test:mutation                  # full run; 254 minutes on 4 cores on 2026-11-09, so CI divides it into shards

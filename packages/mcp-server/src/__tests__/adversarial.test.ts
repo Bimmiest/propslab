@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../server';
-import { MAX_TOTAL_CONF_CHARS } from '../tools';
+import { MAX_TOTAL_CONF_CHARS } from '../inputSchemas';
 import { resultText } from './resultText';
 import { STALLING_RAW, stallingStanza } from './stallingConf';
 

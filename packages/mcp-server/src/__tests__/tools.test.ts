@@ -5,17 +5,14 @@ import {
   closestArgument,
   explainInputSchema,
   explainInputShape,
-  handleExplainPrecedence,
-  handleLookupDirective,
-  handleSimulate,
-  handleValidate,
   lookupInputSchema,
   MAX_TOTAL_CONF_CHARS,
   simulateInputSchema,
   validateInputSchema,
   validateInputShape,
-  workerFailure,
-} from '../tools';
+} from '../inputSchemas';
+import { handleExplainPrecedence, handleLookupDirective, handleSimulate, handleValidate } from '../tools';
+import { workerFailure } from '../workerFailure';
 import { WorkerBusyError, WorkerOutOfMemoryError, WorkerStartTimeoutError, WorkerTimeoutError } from '../runInWorker';
 import type { RunProgress } from '../progress';
 import { explainOutputShape, validateOutputShape } from '../outputSchemas';

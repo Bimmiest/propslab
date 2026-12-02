@@ -23,7 +23,10 @@ import { STALLING_RAW, stallingStanza } from './stallingConf';
  */
 const WORKER_PATH = fileURLToPath(new URL('../../dist/simulateWorker.js', import.meta.url));
 const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url));
-const TOOLS_SOURCE = fileURLToPath(new URL('../tools.ts', import.meta.url));
+// Each file that builds an error result with a literal `error` code.
+const ERROR_SOURCES = ['../tools.ts', '../workerFailure.ts', '../toolResult.ts'].map((file) =>
+  fileURLToPath(new URL(file, import.meta.url)),
+);
 
 type TextResult = {
   content: { type: string; text: string }[];
@@ -321,7 +324,9 @@ describe('MCP server end to end', () => {
     // Read from the source, so a new code that no description names fails
     // here. `cancelled` never reaches a client: the SDK drops the response.
     const codes = new Set(
-      [...readFileSync(TOOLS_SOURCE, 'utf8').matchAll(/error: '([a-z_]+)'/g)].map(([, code]) => code),
+      ERROR_SOURCES.flatMap((file) =>
+        [...readFileSync(file, 'utf8').matchAll(/error: '([a-z_]+)'/g)].map(([, code]) => code),
+      ),
     );
     codes.delete('cancelled');
     expect(codes.size).toBeGreaterThan(5);
