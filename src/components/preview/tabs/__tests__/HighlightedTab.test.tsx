@@ -140,7 +140,10 @@ describe('HighlightedTab', () => {
     const { container } = render(<HighlightedTab items={items} allEvents={items} currentPage={1} eventsPerPage={10} />);
     fireEvent.click(within(container).getAllByText('username')[0]!);
     const row = within(container).getAllByText('username')[0]!.closest<HTMLElement>('[aria-pressed="true"]')!;
-    expect(row.getAttribute('style')).toMatch(/background-color: color-mix\(in srgb, rgb\([^)]+\) 13%, transparent\)/);
+    // jsdom 31 writes the percentage of the second colour, and jsdom 30 does not (#970).
+    expect(row.getAttribute('style')).toMatch(
+      /background-color: color-mix\(in srgb, rgb\([^)]+\) 13%, transparent(?: 87%)?\)/,
+    );
   });
 
   // UI-2: the "Event #" badge uses the event's true global position, not page-local index.
