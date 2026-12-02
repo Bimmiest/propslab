@@ -82,7 +82,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Vite 8 bundles with Rolldown, which dropped the object form of
         // `manualChunks`; `codeSplitting.groups` replaces it. (`advancedChunks`
