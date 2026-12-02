@@ -4,8 +4,8 @@
 // not parse is never skippable.
 //
 // One test covers both, because the code tokens leave out layout as well as
-// comments. A Prettier comparison used to sit beside it, but CI holds every
-// file to Prettier, so both sides were already its output and it could only
+// comments. No Prettier comparison sits beside it: CI holds every file to
+// Prettier, so both sides would be its output and the comparison could only
 // say "yes" for text that had not changed (#571). The cost: a Prettier upgrade
 // that adds a token, a semicolon or a parenthesis, makes the files it touches
 // count as changed, and they are mutated once.

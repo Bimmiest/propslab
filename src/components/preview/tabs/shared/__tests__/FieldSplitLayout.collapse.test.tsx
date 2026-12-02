@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // ---------------------------------------------------------------------------
-// Hiding the Extractions sidebar used to render the events in another tree,
-// remounting every card and losing its scroll, and showing it again restored
-// the split from mount time rather than the last one dragged to (#497).
+// Hiding the Extractions sidebar must not render the events in another tree,
+// which would remount every card and lose its scroll, and showing it again
+// must restore the split that the user last dragged to, not the one from mount
+// time (#497).
 //
 // jsdom lays nothing out, so a drag cannot be made here; the group's
 // `onLayoutChanged` is captured instead and called as a drag's end calls it.

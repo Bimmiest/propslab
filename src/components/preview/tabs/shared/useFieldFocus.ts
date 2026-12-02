@@ -10,9 +10,9 @@ export function isAnyFocused(activeFields: Set<string> | null): boolean {
 
 /**
  * Hover and pin state, held outside React state so that hovering a field does
- * not re-render the tab that owns it. Every card on the page used to re-render
- * on each hover; now each span subscribes to what it draws (see
- * `useFieldFocusState`), and only the spans whose look changes update.
+ * not re-render the tab that owns it. Each span subscribes to what it draws
+ * (see `useFieldFocusState`), so only the spans whose look changes update, and
+ * not every card on the page.
  */
 export interface FieldFocusStore {
   subscribe: (listener: () => void) => () => void;

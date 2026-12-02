@@ -419,8 +419,8 @@ describe('PreviewPanel — the field filter follows the current fields (#432)', 
     expect(screen.queryByText(/^\d+ \/ \d+$/)).not.toBeInTheDocument();
   });
 
-  // The Regex tab unmounts on every sub-tab switch, which used to clear what
-  // was typed into it (#440).
+  // The Regex tab unmounts on every sub-tab switch, and what was typed into it
+  // must survive that (#440).
   it('keeps the Regex tab pattern and class name across tab switches', () => {
     render(<PreviewPanel />);
     fireEvent.click(screen.getByRole('tab', { name: 'Regex' }));

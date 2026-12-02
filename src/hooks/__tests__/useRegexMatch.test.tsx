@@ -129,8 +129,8 @@ describe('useRegexMatch — results carry their inputs (#329)', () => {
   });
 });
 
-// The events used to be cloned into the worker with every debounced pattern
-// (about 10 MB a keystroke at 20k events). They go once per set now.
+// The events go to the worker once per set, and not with every debounced
+// pattern, which would clone about 10 MB a keystroke at 20k events.
 describe('useRegexMatch — posts the events once per set (#496)', () => {
   beforeEach(() => {
     FakeWorker.instances = [];

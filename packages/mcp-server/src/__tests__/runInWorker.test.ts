@@ -502,8 +502,8 @@ describe('heap-size flag stripping', () => {
   });
 
   it('finds a flag however node would read it, quoted included (#490)', () => {
-    // Node drops the quotes, so each of these is the flag, and each used to
-    // survive and lift every worker's heap limit.
+    // Node drops the quotes, so each of these is the flag, and each must go:
+    // one that stays lifts every worker's heap limit.
     for (const options of [
       '"--max-old-space-size=8192"',
       '--max-old-space-size="8192"',

@@ -37,7 +37,7 @@ export default defineConfig({
       'packages/mcp-server/src/__tests__/messageLimit.test.ts',
       'packages/mcp-server/src/__tests__/serialize.test.ts',
       'packages/mcp-server/src/__tests__/responseBudget.test.ts',
-      // What tools.ts's handlers are tested by. Not toolsProperties.test.ts:
+      // What tools.ts's handlers, schemas and failure mapping are tested by. Not toolsProperties.test.ts:
       // with responseBudget.ts instrumented, its serializer property runs
       // past testTimeout.
       'packages/mcp-server/src/__tests__/tools.test.ts',

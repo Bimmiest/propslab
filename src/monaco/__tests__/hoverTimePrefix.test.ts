@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // ---------------------------------------------------------------------------
 // hoverTimePrefix.test.ts
 // The TIME_FORMAT hover previews the format against the TIME_PREFIX the
@@ -8,7 +9,8 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Position, languages } from 'monaco-editor';
+import type { languages } from 'monaco-editor';
+import { Position } from 'monaco-editor/editor';
 import { createHoverProvider, firstNonBlankLine } from '../splunkConfHover';
 import { fakeModel } from '../../test/fakeModel';
 import { fcSeed } from '../../test/fcSeed';
@@ -32,7 +34,7 @@ async function previewFor(conf: string, lineNumber: number) {
   const line = fakeModel(conf).getLineContent(lineNumber);
   const result = createHoverProvider('props.conf').provideHover(
     fakeModel(conf),
-    { lineNumber, column: line.indexOf('=') + 3 } as Position,
+    new Position(lineNumber, line.indexOf('=') + 3),
     { isCancellationRequested: false } as never,
     undefined,
   );
@@ -126,7 +128,7 @@ describe('the TIME_FORMAT value hover', () => {
   async function valueHover(cancelled = false) {
     const result = createHoverProvider('props.conf').provideHover(
       fakeModel(line),
-      { lineNumber: 1, column: line.indexOf('=') + 3 } as Position,
+      new Position(1, line.indexOf('=') + 3),
       { isCancellationRequested: cancelled } as never,
       undefined,
     );

@@ -42,6 +42,8 @@ Every production dependency's licence is on `.licence-allowlist.json` (`packages
 
 **Read the lockfile diff of each Dependabot pull request.** A nested copy, such as `+ "packages/mcp-server/node_modules/<package>"`, tells you that the top level cannot take that version. `npm ci` then installs the package with a peer dependency that is not satisfied, and the checks can stay green. To correct this, run `npm dedupe`, or update the related packages in one change.
 
+**Dependabot moves the shared-workflows pins.** It reads the form `Bimmiest/shared-workflows/<path>@<sha> # vX.Y.Z`, and it puts these pins in a pull request of their own (the `shared-workflows` group). The cooldown does not hold them (`cooldown.exclude`). Before that exclusion, the seven-day cooldown held each release, and a person moved the pins by hand first. After it, Dependabot moved the pins to v2.0.1 in [#962](https://github.com/Bimmiest/propslab/pull/962) ([#952](https://github.com/Bimmiest/propslab/issues/952)). Read the shared-workflows CHANGELOG for a major before you merge it: a major can need a change here first.
+
 **Do not fix a group on the Dependabot branch.** If one package of a group merges separately, Dependabot closes the group, deletes its branch and opens a new group. Put the fix on a `chore/` branch from `origin/main`, and close the group as superseded.
 
 ## The Radix packages

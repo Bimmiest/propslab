@@ -3,7 +3,7 @@
 // For fakes of the regex and timestamp workers: what a worker serving with
 // `createRequestQueue` would make of the messages posted to it. The page
 // sends each set of inputs once, ahead of the requests that use them
-// (`WorkerInputsMessage`), so the last request alone no longer says what it
+// (`WorkerInputsMessage`), so the last request alone does not say what it
 // matches against.
 // ---------------------------------------------------------------------------
 

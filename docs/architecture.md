@@ -102,6 +102,8 @@ The lifecycle rules:
 
 A new worker entry must serve through `serveWithRegexEngine`, which posts `WORKER_READY`. A caller must not handle `onerror` itself.
 
+The pipeline keeps the state of its latest request in one value. `transition` in `src/hooks/pipelineRequestState.ts` is the only function that changes it, and the callbacks of `useProcessingPipeline` send it an event and act on the result. A request that crashed a worker is in the phase `replaying`, and no event takes that phase to the inline run (#981).
+
 ### The live testers' requests
 
 The Regex and Timestamp tabs match a changing pattern or config against the same events many times. Two rules keep that cheap (#496):

@@ -11,7 +11,8 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { Position, languages, CancellationToken } from 'monaco-editor';
+import type { languages, CancellationToken } from 'monaco-editor';
+import { Position } from 'monaco-editor/editor';
 import { probeTimestamps, SplunkRegex } from 'propslab-engine';
 import type { TimestampMatchRequest, TimestampMatchResponse } from '../../workers/timestampMatchWorker';
 import { useAppStore } from '../../store/useAppStore';
@@ -107,7 +108,7 @@ const SAMPLE = 'id=5 ts=2024-01-15 rest';
 function hover(token: CancellationToken = cancellable().token, conf = CONF, lineNumber = 3) {
   const result = createHoverProvider('props.conf').provideHover(
     fakeModel(conf),
-    { lineNumber, column: 16 } as Position,
+    new Position(lineNumber, 16),
     token,
     undefined,
   );
