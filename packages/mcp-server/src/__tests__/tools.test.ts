@@ -493,9 +493,9 @@ describe('conf size bound', () => {
 
 describe('the timeout path (#468)', () => {
   // Just under MAX_TOTAL_CONF_CHARS: one EXTRACT continued over 660,000
-  // lines. Parsing it used to be quadratic, and a timeout parsed it again on
-  // the server's own thread — 1.98M characters stalled the event loop for
-  // about two minutes, with no responses, cancellations or new calls.
+  // lines. Parsing it must stay linear, and a timeout must not parse it again
+  // on the server's own thread: at 1.98M characters that stalls the event loop
+  // for about two minutes, with no responses, cancellations or new calls.
   const pathological = `[st]\nEXTRACT-a = x\\\n${'a\\\n'.repeat(660_000)}`;
   const HANG_WORKER = fileURLToPath(new URL('./fixtures/hangWorker.cjs', import.meta.url));
 

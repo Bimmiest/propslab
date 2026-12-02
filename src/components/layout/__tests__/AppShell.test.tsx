@@ -5,9 +5,9 @@
 // re-rendered the whole app per keystroke (#424); it now lives in a leaf.
 //
 // Nothing here is replaced but what jsdom cannot provide. The shell, its
-// pipeline leaf and the real hook run (#507): the hook used to be swapped for a
-// copy of its subscriptions, which passes however the real one changes, and the
-// simulator for a stub that counted renders. Now:
+// pipeline leaf and the real hook run (#507): a copy of the hook's
+// subscriptions passes however the real one changes, and a stub simulator that
+// counts renders says nothing about the real one. So:
 //  - Monaco is the real editor, made mountable by monacoJsdom (contributions
 //    that need layout are left out; see that file).
 //  - `Worker` is a fake that records what the hook posts, so a test can see the

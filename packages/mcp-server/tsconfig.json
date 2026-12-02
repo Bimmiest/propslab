@@ -6,9 +6,9 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    // No DOM: this runs under Node, and so does the engine it bundles. The DOM
-    // lib used to be here because kvMode.ts called DOMParser, which let that
-    // call type-check and then extract nothing at run time (#280).
+    // No DOM: this runs under Node, and so does the engine it bundles. With the
+    // DOM lib, a call to DOMParser type-checks and then extracts nothing at run
+    // time (#280).
     "lib": ["ES2023"],
     "types": ["node"],
     "strict": true,

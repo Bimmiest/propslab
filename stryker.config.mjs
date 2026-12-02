@@ -68,9 +68,10 @@ export default {
   // it to make a branch green.
   //
   // `low` is the edge of the warning band: a score between `break` and `low`
-  // passes but is flagged in the report. It sat at `break`, so the band was empty
-  // and the first sign of a slide was a red build (#508). Now a few points
-  // above, so a run drifting toward the floor is visible before it fails.
+  // passes but is flagged in the report. It is a few points above `break`, so a
+  // run drifting toward the floor shows as a warning before it fails; at
+  // `break` the band would be empty, and the first sign of a slide would be a
+  // red build (#508).
   //
   // A shard of the weekly run (MUTATION_SHARD=1) has no floor of its own:
   // scripts/check-mutation-score.mjs holds the shards' combined score to

@@ -43,8 +43,8 @@ export interface ComputeWindowOptions {
  * wherever it is: the row itself, so a wheel scroll that moves the window
  * away does not unmount it (taking focus to <body>), and its neighbours, so
  * Tab has a next row before the scroll that the last Tab caused has
- * re-rendered the window. Pressed faster than that, Tab used to find the next
- * row not yet rendered and leave the list.
+ * re-rendered the window. Without that, a Tab pressed faster finds the next
+ * row not yet rendered, and leaves the list.
  */
 export function computeWindow(
   count: number,

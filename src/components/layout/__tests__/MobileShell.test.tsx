@@ -2,9 +2,9 @@
 // The mobile panel is store state, so a jump to an editor line from Output can
 // switch to that editor (#432).
 //
-// Every panel is the real one (#507). Each used to be replaced by a `<div>`
-// with its own name in it, so the tests only proved that MobileShell renders
-// whatever it is handed. A panel is now recognised by something only it draws:
+// Every panel is the real one (#507). A `<div>` with the panel's name in it
+// would only prove that MobileShell renders whatever it is handed. So a panel
+// is recognised by something only it draws:
 // the Raw panel's scaffold button, the props editor's collapse button, the
 // output panel's own tabpanel. The one thing not real is the editor behind the
 // props header. LazyEditors loads Monaco on demand and nothing here waits for
