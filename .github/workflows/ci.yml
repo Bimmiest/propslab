@@ -168,10 +168,6 @@ jobs:
       # toolchain, so its lower bound must also be on the major of .nvmrc. The
       # MCP server's `engines` says which Node its users can run, so it only
       # has to include .nvmrc. Both have `devEngines` (#862), and the check reads it.
-#
-# This step is at shared-workflows v1.13.0 and the other shared actions are at
-# v1.11.0. Dependabot raises the pins; do not align them by hand to a release
-# that nobody has read the notes of.
       - name: .nvmrc agrees with engines (app)
         uses: Bimmiest/shared-workflows/.github/actions/node-version-check@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
         with:
