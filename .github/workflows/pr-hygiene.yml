@@ -15,8 +15,14 @@ on:
 
 # Editing a description three times in a minute is three runs; only the last
 # one's verdict matters.
+# Each run of Dependabot gets a group of its own. Dependabot opens a pull
+# request and adds its labels in the same second, and the queue can cancel
+# the newest of those runs before it starts a job. The pull request shows
+# only the newest run, so the required check stays unreported
+# (Bimmiest/repo-template#92). The action passes a pull request of
+# dependabot[bot] by its author, so these runs are short.
 concurrency:
-  group: pr-hygiene-${{ github.event.pull_request.number }}
+  group: pr-hygiene-${{ github.event.pull_request.number }}${{ github.actor == 'dependabot[bot]' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 # Read-only: the check reads the event payload and writes nothing back. Its
