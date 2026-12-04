@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. An exception names a setting and the reason that this repository differs: { \"setting\": \"…\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot. labels are the labels that no issue form names and that PR hygiene or a workflow applies; each must exist (shared-workflows 2.0.0).",
+  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. tagRuleset is the pattern of the release tags, which an active tag ruleset must protect from updates and deletions. An exception names a setting and the reason that this repository differs: { \"setting\": \"…\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot. labels are the labels that no issue form names and that PR hygiene or a workflow applies; each must exist (shared-workflows 2.0.0).",
   "requiredChecks": [
     "ci",
     "audit",
@@ -10,6 +10,7 @@
     "security / trivy",
     "CodeQL"
   ],
+  "tagRuleset": "mcp-v*",
   "labels": [
     "no-issue",
     "no-changelog",
