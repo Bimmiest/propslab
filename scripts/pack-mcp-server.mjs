@@ -49,13 +49,18 @@ try {
   );
   writeFileSync(join(stage, 'THIRD-PARTY-LICENCES.txt'), thirdPartyLicences([...new Set(bundled)].sort()));
 
-  mkdirSync(out, { recursive: true });
-  // Through a shell, so that Windows finds npm.cmd.
-  execSync(`npm pack --loglevel=error --pack-destination ${JSON.stringify(out)}`, {
+  // Through a shell, so that Windows finds npm.cmd. The command is fixed text:
+  // a path in it would be shell syntax, so the tarball is packed in the stage
+  // and then copied to `out`.
+  const packed = execSync('npm pack --json --loglevel=error', {
     cwd: stage,
-    stdio: ['ignore', 'ignore', 'inherit'],
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
   });
-  console.log(join(out, `${manifest.name}-${manifest.version}.tgz`));
+  const [{ filename }] = JSON.parse(packed);
+  mkdirSync(out, { recursive: true });
+  copyFileSync(join(stage, filename), join(out, filename));
+  console.log(join(out, filename));
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }
