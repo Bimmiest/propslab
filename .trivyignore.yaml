@@ -1,6 +1,7 @@
 # Findings this repository has answered somewhere other than where Trivy looks.
-# None, and it should stay that way: an ignore file is a place to write down a
-# decision, not a place to put findings nobody wants to read.
+# Keep it short: an ignore file is a place to write down a decision, not a
+# place to put findings nobody wants to read. Each entry has an issue and an
+# expiry.
 #
 # Named by the shared Security workflow's `trivyignores` input rather than
 # found there, because the YAML form of this file is still experimental in
@@ -20,5 +21,13 @@
 #       statement: The entrypoint drops to `node` before anything runs (#n).
 #       expired_at: 2027-01-01
 
-vulnerabilities: []
+# Trivy names an advisory by its CVE, or by its GHSA before the CVE is in its
+# database, so an advisory gets both.
+vulnerabilities:
+  - id: CVE-2026-144292
+    statement: dompurify 3.4.17, pinned and inlined by monaco-editor 0.58.0, which never sets SAFE_FOR_TEMPLATES (#1009).
+    expired_at: 2027-01-31
+  - id: GHSA-hrxw-jjj6-2g2j
+    statement: dompurify 3.4.17, pinned and inlined by monaco-editor 0.58.0, which never sets SAFE_FOR_TEMPLATES (#1009).
+    expired_at: 2027-01-31
 misconfigurations: []
