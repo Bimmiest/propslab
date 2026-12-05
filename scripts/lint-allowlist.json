@@ -1,4 +1,215 @@
 {
   "$comment": "The lint findings in code that was written before a rule was adopted, by file and by rule, as counted on the day the rule arrived: { \"src/a.ts\": { \"<rule>\": <count> } }. eslint.config.js turns each listed rule off for each listed file, and CI's lint-allowlist-check lints those files with the rules on again and fails when a count differs. Higher is new code, which gets no exception. Lower is a fix, which lowers the count here in the same change. The list only gets shorter (docs/code-style.md).",
-  "files": {}
+  "files": {
+    "e2e/fixtures.ts": {
+      "comments/max-lines": 3
+    },
+    "e2e/perf-vitals.spec.ts": {
+      "comments/max-lines": 1
+    },
+    "e2e/smoke.spec.ts": {
+      "comments/max-lines": 1
+    },
+    "eslint.config.js": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/perf/budgets.mjs": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/__tests__/adversarial.test.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/__tests__/server.e2e.test.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/__tests__/toolsProperties.test.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/directivePatterns.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/index.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/inputSchemas.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/messageLimit.ts": {
+      "comments/max-lines": 2
+    },
+    "packages/mcp-server/src/outputSchemas.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/requestId.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/responseBudget.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/runInWorker.ts": {
+      "comments/max-lines": 2
+    },
+    "packages/mcp-server/src/serialize.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/suspects.ts": {
+      "comments/max-lines": 1
+    },
+    "packages/mcp-server/src/v8Flags.ts": {
+      "comments/max-lines": 1
+    },
+    "playwright.config.ts": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-bundle-size.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-entry-graph.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-hook.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-mutation-canary.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-mutation-score.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-production-environment.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check-wasm-checksum.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/check.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/checks/coverage-floor.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/checks/known-identifier.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/checks/workflow-yaml.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/hooks-path.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/lib/branchProtection.mjs": {
+      "comments/max-lines": 2
+    },
+    "scripts/mutation-targets.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/pack-mcp-server.mjs": {
+      "comments/max-lines": 1
+    },
+    "scripts/take-readme-screenshot.mjs": {
+      "comments/max-lines": 1
+    },
+    "src/components/editor/SplunkEditor.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/editor/__tests__/MonacoEditor.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/editor/__tests__/editorLifecycle.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/editor/splunkMonacoSetup.ts": {
+      "comments/max-lines": 1
+    },
+    "src/components/layout/AppShell.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/layout/SimulatorView.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/layout/__tests__/AppShell.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/layout/__tests__/MobileShell.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/preview/tabs/regex/useRegexResults.ts": {
+      "comments/max-lines": 2
+    },
+    "src/components/preview/tabs/shared/SelectableRaw.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/preview/tabs/shared/useApplyDirective.ts": {
+      "comments/max-lines": 1
+    },
+    "src/components/ui/ContextMenu.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/components/ui/tabIds.ts": {
+      "comments/max-lines": 1
+    },
+    "src/hooks/__tests__/useProcessingPipeline.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/hooks/__tests__/useWorkerRequest.test.tsx": {
+      "comments/max-lines": 1
+    },
+    "src/hooks/useProcessingPipeline.ts": {
+      "comments/max-lines": 2
+    },
+    "src/hooks/useTimestampMatch.ts": {
+      "comments/max-lines": 1
+    },
+    "src/hooks/useWorkerRequest.ts": {
+      "comments/max-lines": 2
+    },
+    "src/monaco/__tests__/diagnosticsParityProperties.test.ts": {
+      "comments/max-lines": 1
+    },
+    "src/monaco/__tests__/lintParity.test.ts": {
+      "comments/max-lines": 1
+    },
+    "src/monaco/editorProblems.ts": {
+      "comments/max-lines": 1
+    },
+    "src/monaco/markdown.ts": {
+      "comments/max-lines": 1
+    },
+    "src/monaco/timePrefixMatcher.ts": {
+      "comments/max-lines": 1
+    },
+    "src/test/fakeModel.ts": {
+      "comments/max-lines": 1
+    },
+    "src/test/scanWork.ts": {
+      "comments/max-lines": 1
+    },
+    "src/trustedTypes.ts": {
+      "comments/max-lines": 1
+    },
+    "src/utils/viewResult.ts": {
+      "comments/max-lines": 1
+    },
+    "src/workers/__tests__/workerLifecycle.stateful.test.ts": {
+      "comments/max-lines": 1
+    },
+    "src/workers/workerLifecycle.ts": {
+      "comments/max-lines": 1
+    },
+    "src/workers/workerProtocol.ts": {
+      "comments/max-lines": 2
+    },
+    "stryker.config.mjs": {
+      "comments/max-lines": 2
+    },
+    "vite.config.ts": {
+      "comments/max-lines": 1
+    },
+    "vitest.config.ts": {
+      "comments/max-lines": 1
+    },
+    "vitest.stryker.config.ts": {
+      "comments/max-lines": 1
+    }
+  }
 }

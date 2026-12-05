@@ -266,11 +266,16 @@ export default defineConfig([
   },
   {
     // The comment rules in docs/code-style.md ("Code comments") that a tool can
-    // check: a TODO names its issue, and code is not kept in a comment. From
-    // repo-template, as in propslab-sb and propslab-ent (#731).
+    // check: a TODO names its issue, code is not kept in a comment, and a block
+    // has at most ten lines of text. From repo-template, as in propslab-sb and
+    // propslab-ent (#731, #1015).
     files: ['**/*.{ts,tsx,js,mjs}'],
     plugins: { comments },
-    rules: { 'comments/todo-has-issue': 'error', 'comments/no-commented-out-code': 'error' },
+    rules: {
+      'comments/todo-has-issue': 'error',
+      'comments/no-commented-out-code': 'error',
+      'comments/max-lines': 'error',
+    },
   },
   {
     // Size and branching limits for hand-written code, so a function stays a
