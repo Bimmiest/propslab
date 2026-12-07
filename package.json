@@ -50,7 +50,7 @@
     "propslab-engine": "github:Bimmiest/propslab-engine#5427193e753fd10cfe27a88da82f3deed29ed1f3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-resizable-panels": "^4.24.2",
+    "react-resizable-panels": "^4.27.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
