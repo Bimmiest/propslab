@@ -17,9 +17,12 @@ export async function pressOutside(): Promise<Event> {
   // The custom event Radix's DismissableLayer dispatches on the press's target.
   document.body.addEventListener('dismissableLayer.pointerDownOutside', record);
   try {
-    await vi.waitFor(() => {
+    await vi.waitFor(async () => {
       fireEvent.pointerDown(document.body, { pointerType: 'mouse', button: 0 });
       fireEvent.click(document.body);
+      // Radix defers the dismissal to a microtask after the click; checking
+      // sooner would press again and dismiss twice.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       expect(reported).toHaveLength(1);
     });
   } finally {
