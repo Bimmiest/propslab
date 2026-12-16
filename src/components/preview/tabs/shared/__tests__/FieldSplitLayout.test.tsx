@@ -43,7 +43,9 @@ describe('FieldSplitLayout — restores the saved split (#432)', () => {
   beforeEach(() => localStorage.clear());
 
   const flexGrow = (container: HTMLElement, id: string) =>
-    container.querySelector<HTMLElement>(`[id="${id}"]`)?.style.flexGrow;
+    // react-resizable-panels 4.26 writes flex-grow as a fraction (0.3003), not a
+    // percent (30); the layout it saves and restores is still percent.
+    Math.round(Number(container.querySelector<HTMLElement>(`[id="${id}"]`)?.style.flexGrow) * 100);
 
   const renderLayout = () =>
     render(
@@ -55,14 +57,14 @@ describe('FieldSplitLayout — restores the saved split (#432)', () => {
   it('sizes the panels from a layout keyed by panel id', () => {
     localStorage.setItem(KEY, JSON.stringify({ [`${KEY}-events`]: 70, [`${KEY}-sidebar`]: 30 }));
     const { container } = renderLayout();
-    expect(flexGrow(container, `${KEY}-events`)).toBe('70');
-    expect(flexGrow(container, `${KEY}-sidebar`)).toBe('30');
+    expect(flexGrow(container, `${KEY}-events`)).toBe(70);
+    expect(flexGrow(container, `${KEY}-sidebar`)).toBe(30);
   });
 
   it('ignores a layout keyed by anything else', () => {
     localStorage.setItem(KEY, '{"events":70,"sidebar":30}');
     const { container } = renderLayout();
-    expect(flexGrow(container, `${KEY}-events`)).not.toBe('70');
+    expect(flexGrow(container, `${KEY}-events`)).not.toBe(70);
   });
 });
 

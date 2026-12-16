@@ -49,7 +49,9 @@ describe('FieldSplitLayout — hiding and showing the sidebar (#497)', () => {
     </FieldSplitLayout>
   );
   const flexGrow = (container: HTMLElement, id: string) =>
-    container.querySelector<HTMLElement>(`[id="${id}"]`)?.style.flexGrow;
+    // react-resizable-panels 4.26 writes flex-grow as a fraction (0.3003), not a
+    // percent (30); the layout it saves and restores is still percent.
+    Math.round(Number(container.querySelector<HTMLElement>(`[id="${id}"]`)?.style.flexGrow) * 100);
 
   beforeEach(() => {
     localStorage.clear();
@@ -69,7 +71,7 @@ describe('FieldSplitLayout — hiding and showing the sidebar (#497)', () => {
   it('brings the sidebar back at the last size it was dragged to', () => {
     localStorage.setItem(KEY, JSON.stringify({ [EVENTS]: 70, [SIDEBAR]: 30 }));
     const { container, rerender } = render(layout(false));
-    expect(flexGrow(container, SIDEBAR)).toBe('30');
+    expect(flexGrow(container, SIDEBAR)).toBe(30);
 
     act(() => captured.onLayoutChanged!({ [EVENTS]: 60, [SIDEBAR]: 40 }));
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ [EVENTS]: 60, [SIDEBAR]: 40 });
@@ -80,7 +82,7 @@ describe('FieldSplitLayout — hiding and showing the sidebar (#497)', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ [EVENTS]: 60, [SIDEBAR]: 40 });
 
     rerender(layout(false));
-    expect(flexGrow(container, SIDEBAR)).toBe('40');
-    expect(flexGrow(container, EVENTS)).toBe('60');
+    expect(flexGrow(container, SIDEBAR)).toBe(40);
+    expect(flexGrow(container, EVENTS)).toBe(60);
   });
 });
