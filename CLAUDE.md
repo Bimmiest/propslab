@@ -51,7 +51,8 @@ Claude Code loads it when it works in that directory.
   that repository, then a release, then a pin bump here.
 - **propslab-sb and propslab-ent vendor `src/monaco` and parts of
   `src/utils` and `src/workers` byte-exact.** Keep the Node pin, the gates
-  and the template standard the same in all three.
+  and the template standard the same in those two, in propslab-engine and
+  here.
 
 ## Expensive to get wrong
 
