@@ -8,17 +8,17 @@ name: Supply chain
 #     alone, a release that changes what a parent requires leaves an override
 #     holding the old version back without any failure. The check compares
 #     them with what the lockfile resolves, on the pull requests that touch
-#     either and once a month on main.
+#     either and once a week on main.
 #   - .nvmrc is an exact Node version, which Dependabot does not read at all.
-#     Once a month the second job compares it with the newest release on its
+#     Once a week the second job compares it with the newest release on its
 #     line and fails when it is behind: the red run is the reminder. On a pull
 #     request it only annotates, so an unrelated change is not blocked by a
 #     Node release that shipped this morning.
 on:
   schedule:
-    # The 3rd of each month, off the hour. Monthly is often enough for a
-    # reminder about patch releases and rare enough not to become noise.
-    - cron: '41 5 3 * *'
+    # Each Wednesday, off the hour. A Node patch can be a security release,
+    # and a monthly run can find it four weeks late.
+    - cron: '41 5 * * 3'
   workflow_dispatch:
   pull_request:
     branches: [main]
