@@ -183,7 +183,7 @@ export function closestArgument(unknown: string, known: readonly string[]): stri
   return best?.key ?? null;
 }
 
-/** Levenshtein distance; argument names are short, so the full table is cheap. */
+/** Levenshtein distance; `strictInput` cuts the names it compares, so the full table is cheap. */
 function editDistance(a: string, b: string): number {
   let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -198,6 +198,23 @@ function editDistance(a: string, b: string): number {
 }
 
 /**
+ * Unknown arguments that a refusal names, and the characters it reads and
+ * shows of each. The refusal is built on the server's own thread, and the
+ * message limit lets one call carry several hundred thousand names: without
+ * these it took 15 s and answered with more than `MAX_RESPONSE_BYTES` (#1033).
+ */
+export const MAX_NAMED_ARGUMENTS = 10;
+export const MAX_ARGUMENT_NAME_CHARS = 64;
+
+/** One unknown argument as the refusal shows it, with what it may have meant. */
+function describeUnknown(key: string, known: readonly string[]): string {
+  const name = key.slice(0, MAX_ARGUMENT_NAME_CHARS);
+  const shown = name.length < key.length ? `\`${name}…\`` : `\`${name}\``;
+  const meant = closestArgument(name, known);
+  return meant === null ? shown : `${shown} (did you mean \`${meant}\`?)`;
+}
+
+/**
  * A tool's input as a strict object. A plain zod object drops a key it does
  * not know, so a misspelled `props` for `props_conf` ran on the empty default
  * and looked like a correct answer (#884). Strict, the SDK refuses the call
@@ -209,12 +226,11 @@ function strictInput<Shape extends z.ZodRawShape>(shape: Shape) {
   return z.strictObject(shape, {
     error: (issue) => {
       if (issue.code !== 'unrecognized_keys') return undefined;
-      const named = issue.keys.map((key) => {
-        const meant = closestArgument(key, known);
-        return meant === null ? `\`${key}\`` : `\`${key}\` (did you mean \`${meant}\`?)`;
-      });
-      const noun = named.length === 1 ? 'argument' : 'arguments';
-      return `unknown ${noun} ${named.join(', ')}. This tool takes: ${known.join(', ')}.`;
+      const named = issue.keys.slice(0, MAX_NAMED_ARGUMENTS).map((key) => describeUnknown(key, known));
+      const more = issue.keys.length - named.length;
+      const noun = issue.keys.length === 1 ? 'argument' : 'arguments';
+      const rest = more > 0 ? ` and ${more} more` : '';
+      return `unknown ${noun} ${named.join(', ')}${rest}. This tool takes: ${known.join(', ')}.`;
     },
   });
 }
