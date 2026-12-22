@@ -6,6 +6,8 @@ import {
   explainInputSchema,
   explainInputShape,
   lookupInputSchema,
+  MAX_ARGUMENT_NAME_CHARS,
+  MAX_NAMED_ARGUMENTS,
   MAX_TOTAL_CONF_CHARS,
   simulateInputSchema,
   validateInputSchema,
@@ -871,6 +873,22 @@ describe('strict tool input (#884)', () => {
     expect(issues(explainInputSchema, { conf: '', sourcetyp: 'st' })[0]).toMatch(
       /^unknown argument `sourcetyp` \(did you mean `sourcetype`\?\)\./,
     );
+  });
+
+  // The message limit lets one call carry hundreds of thousands of names, and
+  // the refusal is built on the server's thread (#1033).
+  it('names the first unknown arguments and counts the rest', () => {
+    const many = Object.fromEntries(Array.from({ length: MAX_NAMED_ARGUMENTS + 5 }, (_, i) => [`zz${i}`, 1]));
+    const [message] = issues(lookupInputSchema, many);
+    expect(message).toContain(`\`zz${MAX_NAMED_ARGUMENTS - 1}\` and 5 more. This tool takes: key, file.`);
+    expect(message).not.toContain(`\`zz${MAX_NAMED_ARGUMENTS}\``);
+  });
+
+  it('cuts a long name, and still finds the argument that it contains', () => {
+    const [message] = issues(validateInputSchema, { [`props_conf${'z'.repeat(1_000_000)}`]: 1 });
+    expect(message).toContain(`${'z'.repeat(MAX_ARGUMENT_NAME_CHARS - 'props_conf'.length)}…\``);
+    expect(message).toContain('(did you mean `props_conf`?)');
+    expect(message!.length).toBeLessThan(500);
   });
 
   it("leaves zod's message on arguments that are not an object", () => {
