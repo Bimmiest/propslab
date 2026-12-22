@@ -45,9 +45,10 @@ Every tool's input schema is closed (`additionalProperties: false`), so an
 argument the tool does not know fails the call instead of being dropped
 (#884): a misspelled `props` for `props_conf` used to run on the empty
 default and look like a correct answer. The SDK returns the refusal as an
-`isError` result whose text names each unknown argument, the closest known
+`isError` result whose text names the unknown arguments, the closest known
 argument where one is close (`unknown argument \`props\` (did you mean
-\`props_conf\`?)`), and the arguments the tool takes. `explain_precedence`
+\`props_conf\`?)`), and the arguments the tool takes. It names the first 10,
+cuts a name at 64 characters, and counts the rest (#1033). `explain_precedence`
 with `file: "transforms.conf"` and a `sourcetype` is refused as
 `{"error": "argument_not_applicable", "argument": "sourcetype", …}`: no event
 matches a transforms.conf stanza, so the call could not give the resolution
