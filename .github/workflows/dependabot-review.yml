@@ -83,7 +83,7 @@ jobs:
         with:
           name: dependabot-review-facts
 
-      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review@c7107a5a7cddaee131e637d9527ac763f8da8627 # feature branch, 2026-12-22
         with:
           # Not secrets: the rule in the Anthropic Console decides which runs
           # get a token (#842).
