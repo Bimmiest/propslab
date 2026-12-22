@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   scorecard:
-    uses: Bimmiest/shared-workflows/.github/workflows/scorecard.yml@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+    uses: Bimmiest/shared-workflows/.github/workflows/scorecard.yml@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
     with:
       publish-results: true
       upload-sarif: true
