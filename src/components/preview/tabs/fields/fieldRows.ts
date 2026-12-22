@@ -59,6 +59,24 @@ function creditsOf(trace: readonly TraceStep[]): Credit[] {
 }
 
 /**
+ * Name each alias on the row of its source. The alias keeps a row of its own
+ * when the source has none, or when something else gives it a value too, as
+ * an EVAL of the same name does: folded, that value would be on no row (#1034).
+ */
+function foldAliases(
+  fields: Map<string, AggregatedField>,
+  aliasMap: Map<string, string>,
+  ownSource: ReadonlySet<string>,
+): void {
+  for (const [target, source] of aliasMap) {
+    const sourceEntry = fields.get(source);
+    if (!sourceEntry) continue;
+    if (!sourceEntry.aliases.includes(target)) sourceEntry.aliases.push(target);
+    if (!ownSource.has(target) && fields.get(target)?.aliases.length === 0) fields.delete(target);
+  }
+}
+
+/**
  * Every field, summarised across `events`. `stats`, the run's field
  * statistics, supplies the rows and their counts when it covers these events.
  *
@@ -93,6 +111,8 @@ export function aggregateFields(
     return entry;
   };
   if (counted) for (const name of stats.names) entryFor(name);
+  /** Fields that something other than a FIELDALIAS gave a value. */
+  const ownSource = new Set<string>();
 
   const outstanding = new Map<readonly TraceStep[], Credit[]>();
   for (const event of events) {
@@ -118,6 +138,7 @@ export function aggregateFields(
       } else {
         entry.sources.add(credit.step.processor);
         entry.phases.add(credit.step.phase);
+        if (!credit.step.fieldAliases?.some((alias) => alias.target === credit.name)) ownSource.add(credit.name);
       }
     }
     outstanding.set(trace, left);
@@ -136,17 +157,11 @@ export function aggregateFields(
       entry.values.add(value);
       entry.sources.add(METADATA_SOURCE);
       entry.phases.add('index-time');
+      ownSource.add(name);
     }
   }
 
-  // Attach alias names to their source fields and remove alias entries as standalone rows
-  for (const [target, source] of aliasMap) {
-    const sourceEntry = fields.get(source);
-    if (sourceEntry && !sourceEntry.aliases.includes(target)) {
-      sourceEntry.aliases.push(target);
-    }
-    fields.delete(target);
-  }
+  foldAliases(fields, aliasMap, ownSource);
 
   return Array.from(fields.values());
 }

@@ -93,6 +93,58 @@ describe('aggregateFields', () => {
     expect(byName.get('a')!.aliases).toEqual(['al']);
     expect(byName.has('al')).toBe(false);
   });
+
+  const alias = (source: string, target: string): ProcessingStep => ({
+    processor: `FIELDALIAS-${target}`,
+    phase: 'search-time',
+    description: '',
+    fieldsAdded: [target],
+    fieldAliases: [{ source, target }],
+  });
+  const rowsOf = (...evs: SplunkEvent[]) => new Map(aggregateFields(evs, buildAliasMap(evs)).map((f) => [f.name, f]));
+
+  it('keeps the row of an alias target that another step also sets (#1034)', () => {
+    const rows = rowsOf(
+      eventWith({ username: 'ADMIN', user: 'admin' }, [
+        { processor: 'EXTRACT-u', phase: 'search-time', description: '', fieldsAdded: ['username'] },
+        alias('username', 'user'),
+        { processor: 'EVAL', phase: 'search-time', description: '', fieldsAdded: [], fieldsModified: ['user'] },
+      ]),
+    );
+    expect(rows.get('user')).toMatchObject({
+      values: new Set(['admin']),
+      sources: new Set(['FIELDALIAS-user', 'EVAL']),
+    });
+    expect(rows.get('username')?.aliases).toEqual(['user']);
+  });
+
+  it('keeps the row of an alias target that another event extracts (#1034)', () => {
+    const rows = rowsOf(
+      eventWith({ username: 'a', user: 'a' }, [
+        { processor: 'EXTRACT-u', phase: 'search-time', description: '', fieldsAdded: ['username'] },
+        alias('username', 'user'),
+      ]),
+      eventWith({ user: 'b' }, [
+        { processor: 'EXTRACT-v', phase: 'search-time', description: '', fieldsAdded: ['user'] },
+      ]),
+    );
+    expect(rows.get('user')).toMatchObject({ count: 2, values: new Set(['a', 'b']) });
+  });
+
+  it('keeps the row of an alias whose source has no row (#1034)', () => {
+    const rows = rowsOf(eventWith({ user: 'a' }, [alias('gone', 'user')]));
+    expect(rows.get('user')?.sources).toEqual(new Set(['FIELDALIAS-user']));
+  });
+
+  it('keeps an alias that is itself the source of an alias (#1034)', () => {
+    const steps = [
+      { processor: 'EXTRACT-a', phase: 'search-time' as const, description: '', fieldsAdded: ['a'] },
+      alias('b', 'c'),
+      alias('a', 'b'),
+    ];
+    const rows = rowsOf(eventWith({ a: '1', b: '1', c: '1' }, steps));
+    expect(rows.get('b')?.aliases).toEqual(['c']);
+  });
 });
 
 describe('aggregateFields — default fields (#741)', () => {
