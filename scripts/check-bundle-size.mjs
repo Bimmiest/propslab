@@ -45,10 +45,11 @@ const BUDGETS_KB = {
   'index.js': 165,
   'index.css': 9.5, // 8.5
   'react-vendor.js': 77, // 67.5
-  // 35.2 kB; 32.1 kB until the engine's entry point (ADR 0023) moved code that
+  // 37.1 kB with engine 0.7.0, whose run limits and SEDCMD parser added 1 kB
+  // (#1043); 32.1 kB until the engine's entry point (ADR 0023) moved code that
   // the startup chunk and this one share into this one. Loaded only when no
   // worker can start.
-  'pipeline.js': 37,
+  'pipeline.js': 40,
   // 18.8 kB; 10.6 kB with monaco-editor 0.57. 0.58 imports `@vscode/diff`, which
   // is not under `monaco-editor/esm/vs/`, so the Monaco chunk group does not take
   // it and it lands here and in editor.worker.js. monaco-editor.js shrank by

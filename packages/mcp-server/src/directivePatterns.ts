@@ -7,7 +7,7 @@
  * neither looked inside an eval expression at all (#517).
  *
  * - EXTRACT: the pattern before any ` in <field>` (`parseExtractValue`).
- * - SEDCMD: an `s///` expression's regex (`sedPattern`); `y///` has none.
+ * - SEDCMD: the regex of each `s///` command (`sedPatterns`); `y///` has none.
  * - Eval expressions — `EVAL-*`, `INGEST_EVAL` (each assignment), and
  *   `STOP_PROCESSING_IF`: every literal regex passed to `match()`,
  *   `replace()` or `mvfind()`. A regex built at run time from a field is not
@@ -23,7 +23,7 @@
 import {
   getDirectiveInfo,
   parseExtractValue,
-  sedPattern,
+  sedPatterns,
   parseExpression,
   type Node,
   ingestEvalTrees,
@@ -96,8 +96,7 @@ export function directivePatterns(dir: ConfDirective, file: 'props.conf' | 'tran
   // SEDCMD's value embeds its regex in sed syntax rather than being typed
   // `regex` in the registry; it executes against `_raw` all the same.
   if (baseKey === 'SEDCMD') {
-    const pattern = sedPattern(dir.value);
-    return pattern === null ? [] : [{ pattern }];
+    return sedPatterns(dir.value).map((pattern) => ({ pattern }));
   }
   const valueType = getDirectiveInfo(baseKey, file)?.valueType;
   if (valueType === 'eval') {

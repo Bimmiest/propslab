@@ -22,6 +22,7 @@ describe('directivePatterns (#517)', () => {
   it("reads an s/// SEDCMD's regex, and none from y/// or a value that is not sed", () => {
     expect(patterns('SEDCMD-m = s/\\d{4}/xxxx/g')).toEqual([{ pattern: '\\d{4}' }]);
     expect(patterns('SEDCMD-m = s#a\\#b#c#')).toEqual([{ pattern: 'a\\#b' }]);
+    expect(patterns('SEDCMD-m = s/a+/b/g y/c/d/ s/e+/f/')).toEqual([{ pattern: 'a+' }, { pattern: 'e+' }]);
     expect(patterns('SEDCMD-t = y/abc/xyz/')).toEqual([]);
     expect(patterns('SEDCMD-x = not sed')).toEqual([]);
     expect(patterns('SEDCMD-x = s/unclosed')).toEqual([]);
