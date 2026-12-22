@@ -858,7 +858,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: Bimmiest/shared-workflows/.github/actions/open-or-update-issue@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+      - uses: Bimmiest/shared-workflows/.github/actions/open-or-update-issue@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
         with:
           label: deploy-failed
           title: An automatic deploy failed
