@@ -212,7 +212,7 @@ reviewed. The closing section of the engine's [API guide](https://github.com/Bim
   layer, and `via` — `match()`, `replace()` or `mvfind()` — for a
   literal regex inside an `EVAL-`, `INGEST_EVAL` or `STOP_PROCESSING_IF`
   expression), read as validate reads it: an EXTRACT's pattern without its
-  `in <field>`, a SEDCMD's `s///` regex (#517). Each says whether a
+  `in <field>`, the regex of each `s///` in a SEDCMD (#517). Each says whether a
   structural ReDoS heuristic flags it — so the agent can repair the pattern rather than retry blind. The heuristic is
   advisory and cannot see every form (e.g. `(a|aa)+`), and the error text
   says so. The list is built inside the worker, which posts it before the
