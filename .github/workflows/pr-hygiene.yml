@@ -49,12 +49,12 @@ jobs:
       # touches `.github/workflows/`. The rules themselves are the action's,
       # pinned by sha; `dependabot[bot]` is exempt by author, and the
       # `no-issue` label exempts a change from the issue rules.
-      - uses: Bimmiest/shared-workflows/.github/actions/pr-hygiene@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+      - uses: Bimmiest/shared-workflows/.github/actions/pr-hygiene@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
 
       # CONTRIBUTING asks for a CHANGELOG entry for a change a user can see
       # (#577). These are the files that reach a user: the app, the MCP
       # server and the static files. Tests are ignored by the action's
       # default; the `no-changelog` label exempts a change no user can see.
-      - uses: Bimmiest/shared-workflows/.github/actions/changelog-check@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+      - uses: Bimmiest/shared-workflows/.github/actions/changelog-check@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
         with:
           paths: src/**,packages/mcp-server/src/**,public/**,index.html

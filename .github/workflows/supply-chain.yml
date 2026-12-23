@@ -67,7 +67,7 @@ jobs:
 
       - name: .nvmrc is the newest patch of its Node line
         # Annotate on a pull request; fail on the schedule and a manual run.
-        uses: Bimmiest/shared-workflows/.github/actions/node-patch-check@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+        uses: Bimmiest/shared-workflows/.github/actions/node-patch-check@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
         with:
           warn-only: ${{ github.event_name == 'pull_request' }}
           # A scheduled run fails 90 days before the Node line ends, so the
@@ -85,7 +85,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: Bimmiest/shared-workflows/.github/actions/open-or-update-issue@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+      - uses: Bimmiest/shared-workflows/.github/actions/open-or-update-issue@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
         with:
           label: scheduled-supply-chain
           title: The scheduled supply-chain check failed
