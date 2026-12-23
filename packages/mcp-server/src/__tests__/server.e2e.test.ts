@@ -438,7 +438,7 @@ describe('a flood of calls (#490)', () => {
       const settled = await Promise.all(calls.slice(held));
       for (const early of settledSoFar) {
         expect(early).toMatchObject({ isError: true });
-        expect(payload(early as TextResult).error).toBe('busy');
+        expect(payload(early).error).toBe('busy');
       }
       for (const result of settled) {
         expect(result.isError).toBe(true);
