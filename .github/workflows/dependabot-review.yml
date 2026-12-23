@@ -39,7 +39,7 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review-facts@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review-facts@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
         with:
           # packages/mcp-server has a lockfile of its own, and Dependabot names
           # the directory in the branch (#1035).
@@ -83,7 +83,7 @@ jobs:
         with:
           name: dependabot-review-facts
 
-      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+      - uses: Bimmiest/shared-workflows/.github/actions/dependabot-review@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
         with:
           # Not secrets: the rule in the Anthropic Console decides which runs
           # get a token (#842).
