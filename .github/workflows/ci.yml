@@ -37,10 +37,10 @@ jobs:
   # serial job: a format error and a test failure took two pushes to find,
   # and a slow runner could reach its timeout. `ci` keeps the name the ruleset
   # on main and scripts/lib/branchProtection.mjs require, so a PR cannot
-  # merge with any job here red, including the MCP server's Windows and macOS
-  # legs, and the deploy, which waits for this whole run to pass, gates on the
-  # same jobs. The audit is a workflow of its own (audit.yml), so a new
-  # advisory does not hold up a deploy.
+  # merge with any job here red, including the MCP server's Windows leg, and
+  # the deploy, which waits for this whole run to pass, gates on the same jobs.
+  # The audit is a workflow of its own (audit.yml), so a new advisory does not
+  # hold up a deploy.
   #
   # The webServer has its own 180s timeout, but nothing bounds a wedged
   # browser or a hung install; without a job timeout the ceiling is six hours.
@@ -353,12 +353,15 @@ jobs:
   # a worker-thread one. `npm test` builds first (pretest), so this covers
   # typecheck + bundle + the sandbox-timeout tests in one step.
   #
-  # It runs on all three desktop platforms (#518): the package is what people
+  # It covers all three desktop platforms (#518): the package is what people
   # install and start on their own machines, where path separators, the
   # worker-thread spawn and the wasm load differ from the runner Linux. The
   # tests that only hold on Linux guard themselves, so a leg skips rather than
   # fails on them. The Linux leg keeps the job's original name, so a required
   # status check of that name still resolves; the others are new checks.
+  #
+  # macOS runs weekly and on demand only (#1052): GitHub often has no macOS
+  # runner, and a job that never starts would hold up each merge and deploy.
   mcp-server:
     name: ${{ matrix.os == 'ubuntu-latest' && 'mcp-server' || format('mcp-server ({0})', matrix.os) }}
     runs-on: ${{ matrix.os }}
@@ -367,7 +370,7 @@ jobs:
       # One platform's failure must not hide the verdicts of the others.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     defaults:
       run:
         working-directory: packages/mcp-server
@@ -631,6 +634,6 @@ jobs:
           label: scheduled-ci
           title: The weekly CI run failed
           body: |
-            Nothing was pushed, so the cause is the runner image, a dependency, or the randomised job's timezone, locale, order or seed. The randomised job prints the command that replays it.
+            Nothing was pushed, so the cause is the runner image, a dependency, a macOS runner that GitHub did not assign, or the randomised job's timezone, locale, order or seed. The randomised job prints the command that replays it.
 
             Run: {run}
