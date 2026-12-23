@@ -165,7 +165,7 @@ export function readWorkflow(text) {
   });
 }
 
-/** Whether `file` is a workflow or an action file: YAML under `.github/workflows/` or `.github/actions/`. */
+/** Whether `file` is a workflow or an action file: YAML under `workflows/` or `actions/` of `.github/` or `.forgejo/`. */
 export function isWorkflowFile(file) {
-  return /^\.github\/(?:workflows|actions)\/.+\.ya?ml$/.test(file);
+  return /^\.(?:github|forgejo)\/(?:workflows|actions)\/.+\.ya?ml$/.test(file);
 }
