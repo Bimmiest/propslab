@@ -82,7 +82,8 @@ Pay the debt in a change that touches its code, or plan it as other work. The pu
 `scripts/check.mjs`, its checks in `scripts/checks/`, `scripts/check-hook.mjs`,
 `scripts/hooks-path.mjs`, `.githooks/` and `.claude/settings.json` come from
 [repo-template](https://github.com/Bimmiest/repo-template) through the
-template sync (estate ADR 0042). Do not change them here. Change them in
+[template sync](https://github.com/Bimmiest/repo-template/blob/main/docs/ci.md#the-template-sync).
+Do not change them here. Change them in
 repo-template, and the sync opens a pull request here. The rules and the
 reasons are in repo-template's ADR 0006 and its `docs/ci.md`.
 

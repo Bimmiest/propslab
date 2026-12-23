@@ -9,8 +9,8 @@
  * this form, so the date shows the age of the pin.
  *
  * `./` is the one form with no SHA: a local action or workflow, at the commit
- * of the run, which shared-workflows uses for its own actions. No repository
- * of the estate uses `docker://`, so this check refuses it with the other forms.
+ * of the run, which shared-workflows uses for its own actions. We do not use
+ * `docker://`, so this check refuses it with the other forms.
  */
 import { isWorkflowFile, readWorkflow } from './workflow-yaml.mjs';
 
