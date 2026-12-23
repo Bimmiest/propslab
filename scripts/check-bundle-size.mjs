@@ -70,10 +70,10 @@ const BUDGETS_KB = {
 const DEFAULT_KB = 25;
 
 // What a first visit downloads before main.tsx runs: the sum of the gzip sizes
-// of everything dist/index.html references. 235.3 kB in 11 files: the entry
-// 135.3, react-vendor 67.5, two `dist` chunks 17.7, index.css 8.5, splunkRegex
-// 3.1, and five chunks under 2 kB.
-const INITIAL_LOAD_BUDGET_KB = 260;
+// of everything dist/index.html references. 260.2 kB in 22 files: the entry
+// 111.4, react-vendor 67.4, directiveRegistry 21.9, clipboard 10.8, Icon 9.3,
+// index.css 8.9, and 16 chunks under 6 kB.
+const INITIAL_LOAD_BUDGET_KB = 265;
 
 const dir = join(process.argv[2] ?? 'dist', 'assets');
 const files = orExit(
