@@ -75,15 +75,11 @@ jobs:
       - name: The packed tarball starts and answers
         run: node ../../scripts/check-mcp-tarball.mjs "$RUNNER_TEMP/release"/propslab-mcp-*.tgz
 
-      # The SBOM lists the production dependencies of the lockfile. The build
-      # bundles a part of them, so the SBOM can name a package that the
-      # tarball does not hold, and never the reverse.
-      - name: Write the SBOM and the checksum
+      - name: Write the checksum
         run: |
           set -euo pipefail
-          tarball=$(basename "$RUNNER_TEMP/release"/propslab-mcp-*.tgz)
-          npm sbom --sbom-format=cyclonedx --omit=dev > "$RUNNER_TEMP/release/${tarball%.tgz}.cdx.json"
           cd "$RUNNER_TEMP/release"
+          tarball=$(echo propslab-mcp-*.tgz)
           sha256sum "$tarball" > "$tarball.sha256"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

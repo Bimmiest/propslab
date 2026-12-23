@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bundledPackageDirs, publishManifest, thirdPartyLicences } from './mcpTarball.mjs';
+import { bundledPackageDirs, bundleSbom, publishManifest, releaseReadme, thirdPartyLicences } from './mcpTarball.mjs';
 
 // What the release tarball of the MCP server says and carries (ADR 0024).
 // scripts/check-mcp-tarball.mjs proves the packed tarball itself.
@@ -86,5 +86,46 @@ describe('thirdPartyLicences', () => {
     expect(() => thirdPartyLicences([packageDir(root, 'bare')])).toThrow(
       /bare@1\.2\.3 is in the bundle and has no licence file/,
     );
+  });
+});
+
+describe('releaseReadme', () => {
+  it('changes each relative link to a link at the release tag, and keeps the others', () => {
+    const readme = releaseReadme(
+      '[a](../../.nvmrc) [b](src/a.ts#L1) [c](#tools) [d](https://example.com/x)',
+      'mcp-v1.2.3',
+    );
+    const base = 'https://github.com/Bimmiest/propslab/blob/mcp-v1.2.3';
+    expect(readme).toBe(
+      `[a](${base}/.nvmrc) [b](${base}/packages/mcp-server/src/a.ts#L1) [c](#tools) [d](https://example.com/x)`,
+    );
+  });
+
+  it('fails for a relative link that it does not rewrite', () => {
+    expect(() => releaseReadme('[a]: ../../.nvmrc', 'mcp-v1.2.3')).toThrow(/relative links: \.\.\/\.\.\/\.nvmrc/);
+    expect(() => releaseReadme('<a href="docs/x.md">x</a>', 'mcp-v1.2.3')).toThrow(/docs\/x\.md/);
+  });
+});
+
+describe('bundleSbom', () => {
+  const sbom = {
+    metadata: { component: { 'bom-ref': 'root@1.0.0' } },
+    components: [{ 'bom-ref': 'one@1.2.3' }, { 'bom-ref': 'dropped@1.0.0' }],
+    dependencies: [
+      { ref: 'root@1.0.0', dependsOn: ['one@1.2.3', 'dropped@1.0.0'] },
+      { ref: 'dropped@1.0.0', dependsOn: [] },
+    ],
+  };
+
+  it('keeps only the packages of the bundle, in the components and in the graph', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mcp-tarball-'));
+    const cut = bundleSbom(sbom, [packageDir(root, 'one')]);
+    expect(cut.components).toEqual([{ 'bom-ref': 'one@1.2.3' }]);
+    expect(cut.dependencies).toEqual([{ ref: 'root@1.0.0', dependsOn: ['one@1.2.3'] }]);
+  });
+
+  it('fails for a bundled package that the SBOM does not list', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mcp-tarball-'));
+    expect(() => bundleSbom(sbom, [packageDir(root, 'absent')])).toThrow(/absent@1\.2\.3/);
   });
 });
