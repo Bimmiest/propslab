@@ -63,3 +63,51 @@ export function thirdPartyLicences(packageDirs) {
   const rule = `\n${'-'.repeat(74)}\n\n`;
   return `The code of these packages is in dist/ of this tarball.\n${rule}${sections.join(rule)}`;
 }
+
+const README_URL = (tag) => `https://github.com/Bimmiest/propslab/blob/${tag}/packages/mcp-server/README.md`;
+/** A target that starts with no scheme and no `#` is a path, which only the repository resolves. */
+const RELATIVE = /^(?![a-z][a-z0-9+.-]*:|#)/i;
+
+/**
+ * The README as the tarball carries it. The package holds no file that the
+ * README links, so each relative link becomes a link to GitHub at the release
+ * tag. A relative link in a form that this does not rewrite is an error.
+ * @param {string} markdown The README of the server.
+ * @param {string} tag The tag of the release.
+ */
+export function releaseReadme(markdown, tag) {
+  const readme = markdown.replace(/(\]\()([^)\s]+)/g, (link, open, target) =>
+    RELATIVE.test(target) ? `${open}${new URL(target, README_URL(tag)).href}` : link,
+  );
+  // Reference definitions and HTML attributes, and an inline link that has a form the line above missed.
+  const left = [...readme.matchAll(/(?:\]\(\s*<?|^ {0,3}\[[^\]]+\]:\s*<?|\b(?:href|src)=["'])([^)\s>"']+)/gm)]
+    .map((match) => match[1])
+    .filter((target) => RELATIVE.test(target));
+  if (left.length > 0) throw new Error(`The README of the tarball has relative links: ${left.join(', ')}`);
+  return readme;
+}
+
+/**
+ * The SBOM of the bundle: the SBOM of `npm sbom`, which reads the lockfile,
+ * cut to the packages that the bundle holds. It takes the same directories as
+ * the licence file, so the two name the same packages.
+ * @param {{ metadata: { component: { 'bom-ref': string } }, components: { 'bom-ref': string }[], dependencies: { ref: string, dependsOn: string[] }[] }} sbom
+ * @param {string[]} packageDirs
+ */
+export function bundleSbom(sbom, packageDirs) {
+  const bundled = new Set(
+    packageDirs.map((dir) => {
+      const { name, version } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+      return `${name}@${version}`;
+    }),
+  );
+  const components = sbom.components.filter((c) => bundled.has(c['bom-ref']));
+  const listed = new Set(components.map((c) => c['bom-ref']));
+  const missing = [...bundled].filter((ref) => !listed.has(ref));
+  if (missing.length > 0) throw new Error(`In the bundle and not in the SBOM of npm: ${missing.join(', ')}`);
+  const kept = new Set([sbom.metadata.component['bom-ref'], ...listed]);
+  const dependencies = sbom.dependencies
+    .filter((d) => kept.has(d.ref))
+    .map((d) => ({ ...d, dependsOn: d.dependsOn.filter((ref) => kept.has(ref)) }));
+  return { ...sbom, components, dependencies };
+}
