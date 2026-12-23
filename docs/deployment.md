@@ -13,7 +13,7 @@ This file describes the path from a commit to production: the CI jobs, the deplo
 - `static checks`: lint, the format check, the build (`tsc -b && vite build`), the per-chunk gzip budgets (`scripts/check-bundle-size.mjs`), the entry graph, the documentation check and the licences.
 - `unit tests`: the tests with coverage, and the coverage ratchet.
 - `e2e`: the Playwright suite against a production build.
-- `mcp-server`: the typecheck, the bundle and the tests of the MCP server, on Linux, Windows and macOS.
+- `mcp-server`: the typecheck, the bundle and the tests of the MCP server, on Linux and Windows. The weekly run and a manual run also use macOS.
 - `workflow-lint`: actionlint and zizmor over `.github/`.
 - `dependency-review`, on PRs only.
 

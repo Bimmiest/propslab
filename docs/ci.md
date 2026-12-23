@@ -38,7 +38,7 @@ npm ci
 npm run test:coverage # typecheck + esbuild bundle first, then vitest with the package's coverage floor
 ```
 
-On the Linux leg it also runs the coverage ratchet against `vitest.config.mts` and the licence check against the package's own lockfile and `packages/mcp-server/.licence-allowlist.json`.
+It runs on Linux and Windows. macOS runs only weekly and on demand, because GitHub often has no macOS runner ([#1052](https://github.com/Bimmiest/propslab/issues/1052)): a fault that occurs only on macOS can thus stay on `main` for a week. On the Linux leg it also runs the coverage ratchet against `vitest.config.mts` and the licence check against the package's own lockfile and `packages/mcp-server/.licence-allowlist.json`.
 
 **`mcp-server-floor`** — the MCP server on the lowest Node that its `engines` names ([ADR 0024](adr/0024-the-mcp-server-is-released-as-a-tarball-on-a-github-release.md)). A user starts the release tarball on their own Node. The dev dependencies do not install on that Node, so the job installs, builds and packs on the Node of `.nvmrc`. Then it changes to the version that it reads from `engines`, and runs the suite with `node node_modules/vitest/vitest.mjs run` and the tarball check:
 

@@ -23,7 +23,7 @@ How to make a release of the app, and [a release of the MCP server](#release-the
 
 1. On a branch, set the version in `packages/mcp-server`: run `npm version x.y.z --no-git-tag-version` there. It changes `package.json` and `package-lock.json`.
 2. Make sure that `CHANGELOG.md` has an entry for each change to the server that a user can see.
-3. Open a pull request, and merge it when CI is green.
+3. Open a pull request, and merge it when CI is green. Then run "CI" from the Actions tab on `main`, and make sure that `mcp-server (macos-latest)` passes: a pull request does not run it.
 4. Tag the merge commit, and push the tag: `git tag -a mcp-vx.y.z <sha> -m "MCP server x.y.z"`, then `git push origin mcp-vx.y.z`.
 5. Watch the "Release the MCP server" run. It fails when the tag is not the version in `package.json`, or when `main` does not contain the commit. It builds, tests and packs the server, starts the server from the tarball, and creates the release.
 
