@@ -161,7 +161,7 @@ updates:
       day: monday
     # A compromised action tag is the same hazard as a compromised package,
     # and the SHA pin only protects us if we do not raise it on day one.
-    # shared-workflows is the estate's own: its CI releases it from reviewed
+    # shared-workflows is our own: its CI releases it from reviewed
     # pull requests, and nobody else finds a fault in it during a hold, so the
     # hold only delays it (repo-template docs/standard.md, Updates).
     cooldown:

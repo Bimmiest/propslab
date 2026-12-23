@@ -84,8 +84,8 @@ jobs:
 
       # The mechanical rules of CLAUDE.md, on what the pull request changes:
       # scripts/check.mjs and its checks come from repo-template through the
-      # template sync (estate ADR 0042; docs/ci.md of repo-template, "The rule
-      # checks"). It reads text and needs no build. HEAD is detached here, so
+      # template sync (docs/ci.md of repo-template, "The template sync" and "The
+      # rule checks"). It reads text and needs no build. HEAD is detached here, so
       # the branch rule stays with PR hygiene. The base reaches the shell
       # through `env:`.
       - name: The rules of CLAUDE.md
@@ -156,7 +156,7 @@ jobs:
       # docs/development.md as well; this covers the files that test does not
       # read.
       - name: Documentation links and the ADR index
-        uses: Bimmiest/shared-workflows/.github/actions/docs-check@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+        uses: Bimmiest/shared-workflows/.github/actions/docs-check@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
 
       # Each file of repo-template's baseline is here, or excepted in
       # .baseline-exceptions.json with its reason.
