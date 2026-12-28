@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { editor } from 'monaco-editor';
 import { fakeModel } from './fakeModel';
 import { fcSeed } from './fcSeed';
@@ -92,9 +92,9 @@ describe('fakeModel matches a real Monaco text model', () => {
     expect(fake.getValue()).toBe('a\r\nb\r\nc');
   });
 
-  it('on generated text made of words, punctuation and every kind of line break', () => {
+  it('on generated text made of words, punctuation and every kind of line break', async () => {
     const piece = fc.constantFrom('ab', 'K_V', '1.5', '-x', ' ', '=', '[', ']', '%Y', '\\', '\n', '\r\n', '\r', '.5z');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(piece, { maxLength: 10 }), (parts) => {
         const text = parts.join('');
         if (text !== '\r') expectSameModel(text);

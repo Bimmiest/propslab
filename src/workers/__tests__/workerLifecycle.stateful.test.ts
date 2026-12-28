@@ -44,7 +44,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, vi, beforeEach, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createManagedWorker, MAX_WORKER_LOAD_FAILURES, type ManagedWorker } from '../workerLifecycle';
 import { WORKER_READY } from '../workerProtocol';
 import { fcSeed } from '../../test/fcSeed';
@@ -571,8 +571,8 @@ describe('workerLifecycle as a state machine (#513)', () => {
     vi.useRealTimers();
   });
 
-  it('upholds its invariants over arbitrary sequences of posts, forgets, worker events and timers', () => {
-    fc.assert(
+  it('upholds its invariants over arbitrary sequences of posts, forgets, worker events and timers', async () => {
+    await fc.assert(
       fc.property(fc.commands(commands, { maxCommands: 60 }), fc.constantFrom('answer', 'hang'), (cmds, drain) => {
         vi.clearAllTimers();
         const sim = new Sim();

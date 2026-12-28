@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import * as monaco from 'monaco-editor/editor';
 import { parseConf } from 'propslab-engine';
 import { ensureSplunkMonaco, PROPS_LANGUAGE_ID } from '../splunkMonacoSetup';
@@ -181,8 +181,8 @@ const line = fc.oneof(
 );
 
 describe('the tokenizer and parseConf agree on the lines of a generated file', () => {
-  it('on which lines are headers, comments, directives and continuations', () => {
-    fc.assert(
+  it('on which lines are headers, comments, directives and continuations', async () => {
+    await fc.assert(
       fc.property(fc.array(line, { minLength: 1, maxLength: 12 }), (makers) => {
         const lines = makers.map((make, i) => make(i));
         const text = lines.join('\n');

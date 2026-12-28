@@ -112,8 +112,8 @@ describe('firstNonBlankLine', () => {
   });
 
   it('agrees with splitting the whole log, on generated text', async () => {
-    const fc = (await import('fast-check')).default;
-    fc.assert(
+    const fc = await import('fast-check');
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom('a', ' ', '\n', '\t', 'bc', '\r')), (parts) => {
         const raw = parts.join('');
         expect(firstNonBlankLine(raw)).toBe(raw.split('\n').find((l) => l.trim() !== ''));

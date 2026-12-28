@@ -14,7 +14,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { editor } from 'monaco-editor';
 import { lintConfigs, parseConf, type ValidationDiagnostic } from 'propslab-engine';
 import { computeDiagnostics } from '../splunkConfDiagnostics';
@@ -125,8 +125,8 @@ const line = fc.oneof(
 const file = fc.array(fc.tuple(line, eols), { maxLength: 12 }).map((ls) => ls.map(([l, eol]) => l + eol).join(''));
 
 describe('computeDiagnostics and lintConfigs report the same value problems', () => {
-  it.each<ConfFile>(['props.conf', 'transforms.conf'])('on generated %s text', (fileType) => {
-    fc.assert(
+  it.each<ConfFile>(['props.conf', 'transforms.conf'])('on generated %s text', async (fileType) => {
+    await fc.assert(
       fc.property(file, (text) => {
         const { engine, editor: editorSet } = both(text, fileType);
         expect([...editorSet].sort()).toEqual([...engine].sort());
