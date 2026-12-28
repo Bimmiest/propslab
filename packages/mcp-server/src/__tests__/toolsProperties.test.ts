@@ -25,7 +25,7 @@
 
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import {
   parseConf,
@@ -229,8 +229,8 @@ beforeAll(() => {
 });
 
 describe('validate — the regex lint reports every pattern validateRegex rejects', () => {
-  it('in every stanza of props and transforms, flat or layered', () => {
-    fc.assert(
+  it('in every stanza of props and transforms, flat or layered', async () => {
+    await fc.assert(
       fc.property(confInput('props.conf'), confInput('transforms.conf'), (props, transforms) => {
         const diagnostics = lintRegexDirectives(
           parseConf(props, 'props.conf'),
@@ -260,8 +260,8 @@ describe('serializeSimulation — the response stays under MAX_PAYLOAD_BYTES', (
     });
   };
 
-  it('whatever the events, traces, diagnostics, max_events and include_snapshots', () => {
-    fc.assert(
+  it('whatever the events, traces, diagnostics, max_events and include_snapshots', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           eventCount: fc.integer({ min: 0, max: 600 }),
@@ -300,7 +300,7 @@ describe('serializeSimulation — the response stays under MAX_PAYLOAD_BYTES', (
 describe('tool handlers — random input never throws out of the handler', () => {
   it('simulate: a result under the cap for any sample, conf and output options', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.record({
           raw: sample,
           props: confInput('props.conf'),
@@ -348,7 +348,7 @@ describe('tool handlers — random input never throws out of the handler', () =>
 
   it('validate: reports every pattern validateRegex rejects', async () => {
     await fc.assert(
-      fc.asyncProperty(confInput('props.conf'), confInput('transforms.conf'), async (props, transforms) => {
+      fc.property(confInput('props.conf'), confInput('transforms.conf'), async (props, transforms) => {
         const result = await handleValidate(
           { props_conf: props, transforms_conf: transforms, timeout_ms: 10_000 },
           WORKER_PATH,
@@ -365,7 +365,7 @@ describe('tool handlers — random input never throws out of the handler', () =>
 
   it('explain_precedence: a result for any conf, file and sourcetype it applies to', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.constantFrom<File>('props.conf', 'transforms.conf'),
         confInput('props.conf'),
         fc.option(fc.constantFrom('st', 'other', 'x'), { nil: undefined }),

@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { atomicSegments, type AtomicSegment, type Highlight } from '../atomicSegments';
 import { fcSeed } from '../../../../../test/fcSeed';
 
@@ -53,7 +53,7 @@ describe('atomicSegments', () => {
     expect(segs.find((s) => s.start === 1)?.hl?.field).toBe('first');
   });
 
-  it('agrees with the scan it replaced', () => {
+  it('agrees with the scan it replaced', async () => {
     const highlight = fc
       .record({
         start: fc.integer({ min: -2, max: 30 }),
@@ -61,7 +61,7 @@ describe('atomicSegments', () => {
         field: fc.constantFrom('a', 'b', 'c', 'd'),
       })
       .map(({ start, len, field }) => hl(start, start + len, field));
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string({ maxLength: 28 }), fc.array(highlight, { maxLength: 12 }), (raw, highlights) => {
         expect(atomicSegments(raw, highlights)).toEqual(reference(raw, highlights));
       }),

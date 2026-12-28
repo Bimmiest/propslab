@@ -21,7 +21,7 @@
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parseConf, isIntegerLiteral } from 'propslab-engine';
 import { computeDiagnostics } from '../splunkConfDiagnostics';
 import { fakeModel } from '../../test/fakeModel';
@@ -65,8 +65,8 @@ const file = fc
 const MALFORMED = /Malformed line|Missing closing bracket|Empty stanza header/;
 
 describe('computeDiagnostics and confParser read generated files alike', () => {
-  it('agree on which lines are directives', () => {
-    fc.assert(
+  it('agree on which lines are directives', async () => {
+    await fc.assert(
       fc.property(file, (text) => {
         const engine = parseConf(text, 'props.conf')
           .stanzas.flatMap((s) => s.directives)
@@ -80,8 +80,8 @@ describe('computeDiagnostics and confParser read generated files alike', () => {
     );
   });
 
-  it('agree on which lines are malformed', () => {
-    fc.assert(
+  it('agree on which lines are malformed', async () => {
+    await fc.assert(
       fc.property(file, (text) => {
         const engine = parseConf(text, 'props.conf')
           .errors.filter((e) => e.level === 'error')
@@ -94,8 +94,8 @@ describe('computeDiagnostics and confParser read generated files alike', () => {
     );
   });
 
-  it('agree on the value of a continued directive', () => {
-    fc.assert(
+  it('agree on the value of a continued directive', async () => {
+    await fc.assert(
       fc.property(file, (text) => {
         // The linter validates the value trimmed, as the engine reads it.
         const engine = parseConf(text, 'props.conf')
