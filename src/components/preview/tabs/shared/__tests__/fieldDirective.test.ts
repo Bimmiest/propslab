@@ -104,13 +104,13 @@ describe('processorsOf', () => {
 });
 
 describe('fieldAliasDirective', () => {
-  it('names the class after the alias and quotes names that need it', () => {
+  it('names the class after the alias and double-quotes names that need it (#1065)', () => {
     expect(fieldAliasDirective('src', 'src_ip')).toEqual({ key: 'FIELDALIAS-src_ip', value: 'src AS src_ip' });
     expect(fieldAliasDirective('event.user', 'user')).toEqual({
       key: 'FIELDALIAS-user',
-      value: "'event.user' AS user",
+      value: '"event.user" AS user',
     });
-    expect(fieldAliasDirective('a', 'b.c')).toEqual({ key: 'FIELDALIAS-b_c', value: "a AS 'b.c'" });
+    expect(fieldAliasDirective('a', 'b.c')).toEqual({ key: 'FIELDALIAS-b_c', value: 'a AS "b.c"' });
   });
 });
 

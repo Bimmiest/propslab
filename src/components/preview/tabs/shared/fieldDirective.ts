@@ -98,14 +98,14 @@ export function currentFieldDirectiveLine(field: string, sources?: Iterable<stri
   return fieldDirectiveLine(field, processors, propsConf, metas);
 }
 
-/** A field name as a directive references it: quoted when it has a character outside [A-Za-z0-9_]. */
-export const fieldRef = (name: string) => (fieldNameNeedsQuoting(name) ? `'${name}'` : name);
+/** A field name in a FIELDALIAS: Splunk reads double quotes there, and takes a single quote as part of the name (#1065). */
+const aliasName = (name: string) => (fieldNameNeedsQuoting(name) ? `"${name}"` : name);
 
 /** The FIELDALIAS directive that gives `source` the name `alias`. */
 export function fieldAliasDirective(source: string, alias: string): { key: string; value: string } {
   return {
     key: `FIELDALIAS-${alias.replace(/[^A-Za-z0-9_-]/g, '_')}`,
-    value: `${fieldRef(source)} AS ${fieldRef(alias)}`,
+    value: `${aliasName(source)} AS ${aliasName(alias)}`,
   };
 }
 
