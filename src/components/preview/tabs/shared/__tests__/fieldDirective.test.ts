@@ -45,6 +45,14 @@ describe('fieldDirectiveLine', () => {
     expect(at('src', 'FIELDALIAS')).toBeNull();
   });
 
+  it('reads the quotes of an alias target as the engine does (#1067)', () => {
+    const props = `[web]\nFIELDALIAS-a = x AS "a.b"\nFIELDALIAS-c = x AS 'c.d'`;
+    const line = (field: string) => fieldDirectiveLine(field, ['FIELDALIAS'], props, [META]);
+    expect(line('a.b')).toBe(2);
+    expect(line("'c.d'")).toBe(3);
+    expect(line('c.d')).toBeNull();
+  });
+
   it('gives null for a step props.conf has no line for', () => {
     expect(at('x', 'INGEST_EVAL')).toBeNull();
     expect(at('host', 'metadata')).toBeNull();
