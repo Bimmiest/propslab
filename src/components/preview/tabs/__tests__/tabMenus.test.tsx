@@ -153,7 +153,7 @@ describe('OCSF — a missing attribute', () => {
     const dialog = screen.getByRole('dialog', { name: 'Create FIELDALIAS' });
     fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: 'src' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add FIELDALIAS' }));
-    expect(useAppStore.getState().propsConf).toContain("FIELDALIAS-src_endpoint_ip = src AS 'src_endpoint.ip'");
+    expect(useAppStore.getState().propsConf).toContain('FIELDALIAS-src_endpoint_ip = src AS "src_endpoint.ip"');
   });
 
   it('offers no FIELDALIAS for an object, which its attributes make', () => {

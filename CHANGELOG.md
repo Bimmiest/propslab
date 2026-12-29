@@ -59,6 +59,7 @@ All notable changes to Propslab are documented here, newest first. Entries say w
 
 ### Fixed
 
+- **Create FIELDALIAS writes a line that Splunk reads for a field name with a dot** ([#1065](https://github.com/Bimmiest/propslab/issues/1065)). For the field `event.user`, the dialog now writes `"event.user" AS user`. Before, it wrote `'event.user' AS user`, and Splunk makes no field from that line, because a single quote in `FIELDALIAS` is part of the name.
 - **The MCP server release describes what its tarball holds** ([#1011](https://github.com/Bimmiest/propslab/issues/1011), [#1012](https://github.com/Bimmiest/propslab/issues/1012)). The links in the README of the tarball go to GitHub at the release tag, where before some led outside the package. The SBOM lists the packages in the bundle, not each package in the lockfile.
 - **A `SEDCMD` with several commands runs all of them** ([#1043](https://github.com/Bimmiest/propslab/issues/1043)). Before, `s/a/b/g s/c/d/g` ran only the first command, so the preview showed data that the config masks. Text that is not a command gives a warning. Splunk's documentation shows this form, and no Splunk instance confirms it. The MCP server names the regex of each command.
 - **A crafted config no longer uses all the memory or the time of a run** ([#1043](https://github.com/Bimmiest/propslab/issues/1043)). `CLONE_SOURCETYPE`, the result of an `EVAL` and the search of a `TIME_FORMAT` each have a limit, and a message says when a run reaches one. The engine is now 0.7.0.
