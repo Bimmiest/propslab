@@ -10,7 +10,6 @@ import {
   resolveStanzasForEvent,
   resolveEffectiveConfig,
   fieldNameNeedsQuoting,
-  unquoteFieldName,
   getDirectiveInfo,
   type EventMetadata,
 } from 'propslab-engine';
@@ -36,6 +35,9 @@ export function processorsOf(field: string, events: readonly ViewEvent[]): strin
 
 const ALIAS_TARGET = /\bAS(?:NEW)?\s+('[^']*'|"[^"]*"|\S+)/gi;
 
+/** The field that an alias target makes: double quotes come off, and a single quote is part of the name. */
+const aliasTarget = (token = '') => token.replace(/^"(.*)"$/, '$1');
+
 /**
  * The key a step is named for, without its detail: `KV_MODE(json)`,
  * `INDEXED_EXTRACTIONS(csv)` and `REPORT-x:stanza` name KV_MODE,
@@ -51,10 +53,7 @@ function made(processor: string, field: string, key: string, value: string): boo
   const k = key.toUpperCase();
   if (base === 'EVAL') return k === `EVAL-${field.toUpperCase()}`;
   if (base === 'FIELDALIAS') {
-    return (
-      k.startsWith('FIELDALIAS-') &&
-      [...value.matchAll(ALIAS_TARGET)].some((m) => unquoteFieldName(m[1] ?? '') === field)
-    );
+    return k.startsWith('FIELDALIAS-') && [...value.matchAll(ALIAS_TARGET)].some((m) => aliasTarget(m[1]) === field);
   }
   return k === base;
 }
