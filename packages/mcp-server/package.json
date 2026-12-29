@@ -34,7 +34,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
     "pcre2-wasm-utf16": "github:Bimmiest/pcre2-wasm-utf16#6c93f044f3c2e17e78148db517dfb9c3c08027a7",
-    "propslab-engine": "github:Bimmiest/propslab-engine#9ca7ce3314b03b6edc4f14070696be8453fbf730",
+    "propslab-engine": "github:Bimmiest/propslab-engine#5e5ba67a1f42d10b64bc5949166b96460847fb23",
     "zod": "^4.6.6"
   },
   "devDependencies": {
